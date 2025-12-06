@@ -1,0 +1,627 @@
+{% extends "base.html" %}
+
+{% block title %}各地会议政策大屏{% endblock %}
+
+{% block extra_css %}
+<style>
+    /* Blue/White Theme Adaptations */
+    .content {
+        padding: 20px;
+        height: calc(100vh - 64px);
+        overflow: hidden;
+    }
+
+    /* Dashboard Grid Layout */
+    .dashboard-container {
+        display: grid;
+        grid-template-columns: 300px 1fr 350px;
+        grid-template-rows: 100px 1fr 250px;
+        gap: 20px;
+        height: 100%;
+    }
+
+    /* Header Stats */
+    .stat-card {
+        grid-column: 1 / -1;
+        display: flex;
+        gap: 20px;
+    }
+
+    .stat-item {
+        flex: 1;
+        background: var(--white);
+        border: 1px solid var(--border-color);
+        border-radius: 12px;
+        padding: 20px;
+        display: flex;
+        flex-direction: column;
+        justify-content: center;
+        position: relative;
+        overflow: hidden;
+        box-shadow: var(--shadow);
+    }
+
+    .stat-item::after {
+        content: "";
+        position: absolute;
+        top: 0;
+        left: 0;
+        width: 4px;
+        height: 100%;
+        background: var(--primary-blue);
+    }
+
+    .stat-value {
+        font-size: 28px;
+        font-weight: 700;
+        color: var(--text-dark);
+    }
+
+    .stat-label {
+        font-size: 14px;
+        color: var(--text-gray);
+        margin-top: 4px;
+    }
+
+    /* Main Map Area */
+    .map-container {
+        grid-column: 2 / 3;
+        grid-row: 2 / 4;
+        background: var(--white);
+        border: 1px solid var(--border-color);
+        border-radius: 16px;
+        position: relative;
+        padding: 20px;
+        box-shadow: var(--shadow);
+    }
+
+    #china-map {
+        width: 100%;
+        height: 100%;
+    }
+
+    /* Left Panel: Alerts */
+    .left-panel {
+        grid-column: 1 / 2;
+        grid-row: 2 / 4;
+        display: flex;
+        flex-direction: column;
+        gap: 20px;
+    }
+
+    .alert-list {
+        flex: 1;
+        background: var(--white);
+        border: 1px solid var(--border-color);
+        border-radius: 16px;
+        padding: 20px;
+        overflow-y: auto;
+        box-shadow: var(--shadow);
+    }
+
+    .alert-item {
+        padding: 12px;
+        border-bottom: 1px solid var(--border-color);
+        display: flex;
+        gap: 12px;
+        align-items: start;
+    }
+
+    .alert-item:last-child {
+        border-bottom: none;
+    }
+
+    .alert-icon {
+        width: 8px;
+        height: 8px;
+        border-radius: 50%;
+        margin-top: 6px;
+        flex-shrink: 0;
+    }
+
+    .alert-high {
+        background: #ef4444;
+        box-shadow: 0 0 4px rgba(239, 68, 68, 0.4);
+    }
+
+    .alert-medium {
+        background: #f59e0b;
+        box-shadow: 0 0 4px rgba(245, 158, 11, 0.4);
+    }
+
+    .alert-content h4 {
+        font-size: 14px;
+        margin-bottom: 4px;
+        color: var(--text-dark);
+        font-weight: 600;
+    }
+
+    .alert-content p {
+        font-size: 12px;
+        color: var(--text-gray);
+        line-height: 1.4;
+    }
+
+    /* Right Panel: AI Analysis */
+    .right-panel {
+        grid-column: 3 / 4;
+        grid-row: 2 / 4;
+        background: var(--white);
+        border: 1px solid var(--border-color);
+        border-radius: 16px;
+        padding: 20px;
+        display: flex;
+        flex-direction: column;
+        box-shadow: var(--shadow);
+    }
+
+    .panel-title {
+        font-size: 16px;
+        font-weight: 600;
+        color: var(--primary-blue);
+        margin-bottom: 16px;
+        display: flex;
+        align-items: center;
+        gap: 8px;
+    }
+
+    .ai-content {
+        flex: 1;
+        background: #F8FAFC;
+        border-radius: 8px;
+        padding: 16px;
+        font-size: 13px;
+        color: var(--text-dark);
+        line-height: 1.6;
+        border: 1px solid var(--border-color);
+    }
+
+    .typing-cursor::after {
+        content: "|";
+        animation: blink 1s infinite;
+        color: var(--primary-blue);
+    }
+
+    @keyframes blink {
+        50% {
+            opacity: 0;
+        }
+    }
+
+    @keyframes spin {
+        from {
+            transform: rotate(0deg);
+        }
+
+        to {
+            transform: rotate(360deg);
+        }
+    }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="dashboard-container">
+    <!-- Top Stats -->
+    <div class="stat-card">
+        <div class="stat-item">
+            <div class="stat-value" id="stat-total">0</div>
+            <div class="stat-label">年度会议总数</div>
+        </div>
+        <div class="stat-item" style="border-color: #DBEAFE;">
+            <div class="stat-value" style="color: #0284C7;" id="stat-monthly">0</div>
+            <div class="stat-label">本月新增政策</div>
+        </div>
+        <div class="stat-item">
+            <div class="stat-value" id="stat-updated" style="font-size: 18px;">未更新</div>
+            <div class="stat-label">最后更新时间</div>
+        </div>
+        <div class="stat-item">
+            <div class="stat-value" id="stat-regions">0</div>
+            <div class="stat-label">覆盖省份/地区</div>
+        </div>
+    </div>
+
+    <!-- Left Panel: Real-time Alerts -->
+    <div class="left-panel">
+        <div class="alert-list">
+            <div class="panel-title">
+                <svg width="16" height="16" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                        d="M15 17h5l-1.405-1.405A2.032 2.032 0 0118 14.158V11a6.002 6.002 0 00-4-5.659V5a2 2 0 10-4 0v.341C7.67 6.165 6 8.388 6 11v3.159c0 .538-.214 1.055-.595 1.436L4 17h5m6 0v1a3 3 0 11-6 0v-1m6 0H9" />
+                </svg>
+                会议动态追踪
+            </div>
+            <div id="conference-list">
+                <div class="alert-item">
+                    <div class="alert-icon alert-medium"></div>
+                    <div class="alert-content">
+                        <p style="color: var(--text-gray); text-align: center;">点击"更新会议"按钮加载会议数据</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Center: Map -->
+    <div class="map-container">
+        <div class="panel-title" style="position: absolute; top: 20px; left: 20px; z-index: 10;">
+            各地会议政策热力分布
+        </div>
+        <button id="update-conferences-btn" class="btn btn-primary"
+            style="position: absolute; top: 20px; right: 20px; z-index: 10; padding: 8px 16px; font-size: 14px;">
+            <span id="btn-text">更新会议</span>
+            <span id="btn-loading" style="display: none;">
+                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                    style="animation: spin 1s linear infinite; display: inline-block; vertical-align: middle;">
+                    <circle cx="12" cy="12" r="10" stroke-width="4" stroke="currentColor" stroke-opacity="0.25" />
+                    <path d="M12 2a10 10 0 0 1 10 10" stroke-width="4" stroke-linecap="round" />
+                </svg>
+                加载中...
+            </span>
+        </button>
+        <div id="china-map"></div>
+    </div>
+
+    <!-- Right Panel: AI Chat -->
+    <div class="right-panel">
+        <div class="panel-title">
+            <svg width="16" height="16" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 10V3L4 14h7v7l9-11h-7z" />
+            </svg>
+            AI 政策分析对话
+        </div>
+        <div id="chat-container" style="flex: 1; display: flex; flex-direction: column; overflow: hidden;">
+            <div id="chat-messages"
+                style="flex: 1; overflow-y: auto; padding: 12px; background: #F8FAFC; border-radius: 8px; margin-bottom: 12px; border: 1px solid var(--border-color);">
+                <div class="chat-message system-message"
+                    style="margin-bottom: 12px; padding: 8px; background: #E0F2FE; border-radius: 6px; font-size: 13px;">
+                    <strong>[AI助手]</strong> 您好！我可以帮您分析会议政策相关问题。请先点击"更新会议"加载数据。
+                </div>
+            </div>
+            <div style="display: flex; gap: 8px;">
+                <input type="text" id="chat-input" placeholder="询问会议政策相关问题..."
+                    style="flex: 1; padding: 10px; border: 1px solid var(--border-color); border-radius: 6px; font-size: 13px;"
+                    onkeypress="if(event.key==='Enter') sendChatMessage()">
+                <button id="send-btn" class="btn btn-primary" style="padding: 10px 20px; font-size: 13px;">
+                    发送
+                </button>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script src="https://cdn.jsdelivr.net/npm/echarts@5.4.3/dist/echarts.min.js"></script>
+<script>
+    document.addEventListener('DOMContentLoaded', function () {
+        // Initialize Map
+        const chart = echarts.init(document.getElementById('china-map'));
+
+        // Fetch China GeoJSON
+        fetch('https://geo.datav.aliyun.com/areas_v3/bound/100000_full.json')
+            .then(response => response.json())
+            .then(geoJson => {
+                echarts.registerMap('china', geoJson);
+
+                // Mock Conference/Policy Data
+                const data = [
+                    { name: '广东省', value: 200 },
+                    { name: '北京市', value: 150 },
+                    { name: '江苏省', value: 130 },
+                    { name: '上海市', value: 120 },
+                    { name: '浙江省', value: 110 },
+                    { name: '重庆市', value: 90 },
+                    { name: '四川省', value: 80 },
+                    { name: '山东省', value: 70 },
+                    { name: '湖北省', value: 60 },
+                    { name: '湖南省', value: 50 }
+                ];
+
+                const option = {
+                    backgroundColor: 'transparent',
+                    tooltip: {
+                        trigger: 'item',
+                        backgroundColor: 'rgba(255, 255, 255, 0.95)',
+                        borderColor: '#E5E7EB',
+                        textStyle: { color: '#333' },
+                        formatter: '{b}: 会议政策密度 {c}',
+                        extraCssText: 'box-shadow: 0 4px 12px rgba(0,0,0,0.1); border-radius: 8px;'
+                    },
+                    visualMap: {
+                        min: 0,
+                        max: 200,
+                        left: 'left',
+                        bottom: 'bottom',
+                        text: ['高', '低'],
+                        textStyle: { color: '#666' },
+                        inRange: {
+                            color: ['#E0F2FE', '#7DD3FC', '#38BDF8', '#0284C7']
+                        },
+                        calculable: true
+                    },
+                    geo: {
+                        map: 'china',
+                        roam: true,
+                        label: {
+                            emphasis: {
+                                show: true,
+                                color: '#fff'
+                            }
+                        },
+                        itemStyle: {
+                            normal: {
+                                areaColor: '#F1F5F9',
+                                borderColor: '#94A3B8',
+                                borderWidth: 1,
+                                shadowColor: 'rgba(0, 0, 0, 0.05)',
+                                shadowBlur: 5
+                            },
+                            emphasis: {
+                                areaColor: '#0EA5E9',
+                                label: { show: true, color: '#fff' }
+                            }
+                        }
+                    },
+                    series: [
+                        {
+                            name: '会议政策密度',
+                            type: 'map',
+                            geoIndex: 0,
+                            data: data
+                        },
+                        {
+                            name: 'Top 5',
+                            type: 'effectScatter',
+                            coordinateSystem: 'geo',
+                            data: [
+                                { name: '广东', value: [113.264434, 23.129162, 200] },
+                                { name: '北京', value: [116.407526, 39.90403, 150] },
+                                { name: '上海', value: [121.473701, 31.230416, 120] },
+                                { name: '江苏', value: [118.796877, 32.060255, 130] },
+                                { name: '浙江', value: [120.15507, 30.274085, 110] }
+                            ],
+                            symbolSize: function (val) {
+                                return val[2] / 10;
+                            },
+                            showEffectOn: 'render',
+                            rippleEffect: {
+                                brushType: 'stroke'
+                            },
+                            label: {
+                                formatter: '{b}',
+                                position: 'right',
+                                show: true,
+                                color: '#0284C7',
+                                fontWeight: 'bold'
+                            },
+                            itemStyle: {
+                                color: '#EF4444',
+                                shadowBlur: 10,
+                                shadowColor: 'rgba(239, 68, 68, 0.5)'
+                            },
+                            zlevel: 1
+                        }
+                    ]
+                };
+
+                chart.setOption(option);
+            })
+            .catch(err => {
+                console.error('Map loading failed:', err);
+                document.getElementById('china-map').innerHTML =
+                    '<div style="display:flex;justify-content:center;align-items:center;height:100%;color:#94a3b8;">地图加载失败，请检查网络连接</div>';
+            });
+
+        // Resize chart on window resize
+        window.addEventListener('resize', () => chart.resize());
+
+        // ========== 会议数据更新功能 ==========
+        const updateBtn = document.getElementById('update-conferences-btn');
+        const btnText = document.getElementById('btn-text');
+        const btnLoading = document.getElementById('btn-loading');
+        const conferenceList = document.getElementById('conference-list');
+
+        // 更新统计数据
+        function updateStats(stats) {
+            document.getElementById('stat-total').textContent = stats.total_count || 0;
+            document.getElementById('stat-monthly').textContent = stats.monthly_new || 0;
+            document.getElementById('stat-updated').textContent = stats.last_updated || '未更新';
+            document.getElementById('stat-regions').textContent = stats.regions_count || 0;
+        }
+
+        // 渲染会议列表
+        function renderConferences(conferences) {
+            if (!conferences || Object.keys(conferences).length === 0) {
+                conferenceList.innerHTML = `
+                    <div class="alert-item">
+                        <div class="alert-icon alert-medium"></div>
+                        <div class="alert-content">
+                            <p style="color: var(--text-gray); text-align: center;">暂无会议数据</p>
+                        </div>
+                    </div>
+                `;
+                return;
+            }
+
+            let html = '';
+            const locations = Object.keys(conferences);
+
+            // 为每个地区生成项目
+            locations.forEach((location, index) => {
+                const meetings = conferences[location];
+                const count = meetings.length;
+
+                // 随机选择图标样式
+                const iconClass = index % 3 === 0 ? 'alert-high' : 'alert-medium';
+
+                // 显示会议数量和前1-2个会议名称
+                const displayMeetings = meetings.slice(0, 2);
+                const meetingText = displayMeetings.join('、');
+                const moreText = count > 2 ? ` 等${count}个会议` : '';
+
+                html += `
+                    <div class="alert-item">
+                        <div class="alert-icon ${iconClass}"></div>
+                        <div class="alert-content">
+                            <h4>${location} - ${count}个会议</h4>
+                            <p>${meetingText}${moreText}</p>
+                        </div>
+                    </div>
+                `;
+            });
+
+            conferenceList.innerHTML = html;
+        }
+
+        // 从服务器加载当前数据（页面加载时）
+        function loadCurrentStats() {
+            fetch('/api/conferences/stats')
+                .then(resp => resp.json())
+                .then(result => {
+                    if (result.success && result.data) {
+                        updateStats(result.data.stats);
+                        renderConferences(result.data.conferences);
+                    }
+                })
+                .catch(err => {
+                    console.error('加载统计数据失败:', err);
+                });
+        }
+
+        // 更新会议数据（调用工作流）
+        function updateConferences() {
+            // 禁用按钮，显示加载状态
+            updateBtn.disabled = true;
+            btnText.style.display = 'none';
+            btnLoading.style.display = 'inline';
+
+            fetch('/api/conferences/update', {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/json'
+                }
+            })
+                .then(resp => resp.json())
+                .then(result => {
+                    if (result.success && result.data) {
+                        // 更新统计数据
+                        updateStats(result.data.stats);
+                        // 渲染会议列表
+                        renderConferences(result.data.conferences);
+
+                        // 显示成功提示
+                        console.log('会议数据更新成功:', result.data);
+                    } else {
+                        alert('更新失败: ' + (result.error || '未知错误'));
+                    }
+                })
+                .catch(err => {
+                    console.error('Failed to update conferences:', err);
+                    alert('网络错误，请检查连接后重试');
+                })
+                .finally(() => {
+                    // 恢复按钮状态
+                    updateBtn.disabled = false;
+                    btnText.style.display = 'inline';
+                    btnLoading.style.display = 'none';
+                });
+        }
+
+        // 绑定按钮点击事件
+        updateBtn.addEventListener('click', updateConferences);
+
+        // 页面加载时尝试加载已有数据
+        loadCurrentStats();
+
+        // ========== AI聊天功能 ==========
+        function sendChatMessage() {
+            const input = document.getElementById('chat-input');
+            const messagesContainer = document.getElementById('chat-messages');
+            const sendBtn = document.getElementById('send-btn');
+            const userMessage = input.value.trim();
+
+            if (!userMessage) return;
+
+            // 显示用户消息
+            const userMsgDiv = document.createElement('div');
+            userMsgDiv.className = 'chat-message user-message';
+            userMsgDiv.style.cssText = 'margin-bottom: 12px; padding: 8px; background: #DBEAFE; border-radius: 6px; font-size: 13px; text-align: right;';
+            userMsgDiv.innerHTML = `<strong>[您]</strong> ${userMessage}`;
+            messagesContainer.appendChild(userMsgDiv);
+
+            // 清空输入框
+            input.value = '';
+
+            // 显示加载消息
+            const loadingDiv = document.createElement('div');
+            loadingDiv.id = 'loading-message';
+            loadingDiv.className = 'chat-message ai-message';
+            loadingDiv.style.cssText = 'margin-bottom: 12px; padding: 8px; background: #F1F5F9; border-radius: 6px; font-size: 13px;';
+            loadingDiv.innerHTML = '<strong>[AI分析中...]</strong>';
+            messagesContainer.appendChild(loadingDiv);
+
+            // 滚动到底部
+            messagesContainer.scrollTop = messagesContainer.scrollHeight;
+
+            // 禁用发送按钮
+            sendBtn.disabled = true;
+
+            // 发送到后端
+            fetch('/api/conferences/chat', {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/json'
+                },
+                body: JSON.stringify({ question: userMessage })
+            })
+                .then(resp => resp.json())
+                .then(result => {
+                    // 移除加载消息
+                    const loading = document.getElementById('loading-message');
+                    if (loading) loading.remove();
+
+                    // 显示AI响应
+                    const aiMsgDiv = document.createElement('div');
+                    aiMsgDiv.className = 'chat-message ai-message';
+                    aiMsgDiv.style.cssText = 'margin-bottom: 12px; padding: 8px; background: #F1F5F9; border-radius: 6px; font-size: 13px; line-height: 1.6;';
+
+                    if (result.success && result.data && result.data.answer) {
+                        aiMsgDiv.innerHTML = `<strong>[AI助手]</strong> ${result.data.answer.replace(/\n/g, '<br>')}`;
+                    } else {
+                        aiMsgDiv.innerHTML = `<strong>[AI助手]</strong> 抱歉，分析失败: ${result.error || '未知错误'}`;
+                        aiMsgDiv.style.background = '#FEE2E2';
+                    }
+
+                    messagesContainer.appendChild(aiMsgDiv);
+                    messagesContainer.scrollTop = messagesContainer.scrollHeight;
+                })
+                .catch(err => {
+                    // 移除加载消息
+                    const loading = document.getElementById('loading-message');
+                    if (loading) loading.remove();
+
+                    // 显示错误
+                    const errorDiv = document.createElement('div');
+                    errorDiv.className = 'chat-message error-message';
+                    errorDiv.style.cssText = 'margin-bottom: 12px; padding: 8px; background: #FEE2E2; border-radius: 6px; font-size: 13px;';
+                    errorDiv.innerHTML = `<strong>[错误]</strong> 网络错误: ${err.message}`;
+                    messagesContainer.appendChild(errorDiv);
+                    messagesContainer.scrollTop = messagesContainer.scrollHeight;
+                })
+                .finally(() => {
+                    sendBtn.disabled = false;
+                });
+        }
+
+        // 绑定事件监听器
+        document.getElementById('send-btn').addEventListener('click', sendChatMessage);
+        document.getElementById('chat-input').addEventListener('keypress', function (e) {
+            if (e.key === 'Enter') {
+                sendChatMessage();
+            }
+        });
+    });
+</script>
+{% endblock %}

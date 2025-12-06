@@ -1,0 +1,561 @@
+{% extends "base.html" %}
+
+{% block title %}今日政策解读{% endblock %}
+
+{% block extra_css %}
+<style>
+    .interpretation-container {
+        max-width: 1200px;
+        margin: 0 auto;
+    }
+
+    .query-card {
+        background: var(--white);
+        border-radius: var(--border-radius);
+        box-shadow: var(--shadow);
+        padding: 32px;
+        margin-bottom: 24px;
+        border: 1px solid rgba(0, 0, 0, 0.03);
+    }
+
+    .query-header {
+        display: flex;
+        align-items: center;
+        gap: 12px;
+        margin-bottom: 20px;
+    }
+
+    .query-icon {
+        width: 32px;
+        height: 32px;
+        background: linear-gradient(135deg, var(--primary-blue), var(--secondary-blue));
+        border-radius: 8px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        color: white;
+    }
+
+    .query-title {
+        font-size: 20px;
+        font-weight: 600;
+        color: var(--text-dark);
+    }
+
+    .query-button {
+        padding: 18px 48px;
+        background: linear-gradient(135deg, var(--primary-blue), var(--secondary-blue));
+        color: white;
+        border: none;
+        border-radius: 12px;
+        font-size: 17px;
+        font-weight: 600;
+        cursor: pointer;
+        transition: all 0.3s ease;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        box-shadow: 0 4px 15px rgba(0, 102, 204, 0.2);
+    }
+
+    .query-button:hover:not(:disabled) {
+        transform: translateY(-2px);
+        box-shadow: 0 12px 30px rgba(0, 102, 204, 0.4);
+    }
+
+    .query-button:disabled {
+        opacity: 0.6;
+        cursor: not-allowed;
+    }
+
+    .query-hint {
+        font-size: 13px;
+        color: var(--text-gray);
+        margin-top: 16px;
+        text-align: center;
+    }
+
+    .result-card {
+        background: var(--white);
+        border-radius: var(--border-radius);
+        box-shadow: var(--shadow);
+        padding: 32px;
+        border: 1px solid rgba(0, 0, 0, 0.03);
+        min-height: 400px;
+    }
+
+    .result-header {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        margin-bottom: 24px;
+        padding-bottom: 16px;
+        border-bottom: 2px solid #f0f0f0;
+    }
+
+    .result-title {
+        font-size: 18px;
+        font-weight: 600;
+        color: var(--text-dark);
+    }
+
+    .result-badge {
+        padding: 6px 14px;
+        background: linear-gradient(135deg, #e6f0ff, #cce0ff);
+        color: var(--primary-blue);
+        border-radius: 20px;
+        font-size: 12px;
+        font-weight: 600;
+    }
+
+    .result-content {
+        line-height: 1.8;
+        color: var(--text-dark);
+        font-size: 15px;
+    }
+
+    .result-content p {
+        margin-bottom: 16px;
+    }
+
+    .result-content pre {
+        background: #f8f9fa;
+        padding: 16px;
+        border-radius: 8px;
+        overflow-x: auto;
+        border-left: 4px solid var(--primary-blue);
+    }
+
+    .empty-state {
+        text-align: center;
+        padding: 80px 20px;
+    }
+
+    .empty-icon {
+        width: 120px;
+        height: 120px;
+        margin: 0 auto 24px;
+        opacity: 0.3;
+    }
+
+    .empty-text {
+        font-size: 16px;
+        color: var(--text-gray);
+        margin-bottom: 8px;
+    }
+
+    .empty-hint {
+        font-size: 14px;
+        color: var(--text-gray);
+        opacity: 0.7;
+    }
+
+    .loading-state {
+        text-align: center;
+        padding: 60px 20px;
+    }
+
+    .loading-spinner {
+        width: 50px;
+        height: 50px;
+        margin: 0 auto 20px;
+        border: 4px solid #f0f0f0;
+        border-top-color: var(--primary-blue);
+        border-radius: 50%;
+        animation: spin 1s linear infinite;
+    }
+
+    @keyframes spin {
+        to {
+            transform: rotate(360deg);
+        }
+    }
+
+    .loading-text {
+        font-size: 15px;
+        color: var(--text-gray);
+    }
+
+    .error-state {
+        padding: 24px;
+        background: #fff5f5;
+        border: 1px solid #ffcccc;
+        border-radius: 10px;
+        color: #cc0000;
+    }
+
+    .error-icon {
+        margin-bottom: 12px;
+    }
+
+    .error-title {
+        font-weight: 600;
+        margin-bottom: 8px;
+    }
+</style>
+<!-- ECharts CDN -->
+<script src="https://cdn.jsdelivr.net/npm/echarts@5.5.0/dist/echarts.min.js"></script>
+{% endblock %}
+
+{% block content %}
+<div class="page-header">
+    <h2>今日政策解读</h2>
+    <p>基于AI的智能政策自动爬取与解读</p>
+</div>
+
+<div class="interpretation-container">
+    <!-- Trigger Card -->
+    <div class="query-card">
+        <div class="query-header">
+            <div class="query-icon">
+                <svg width="20" height="20" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                        d="M13 10V3L4 14h7v7l9-11h-7z" />
+                </svg>
+            </div>
+            <h3 class="query-title">今日政策自动解读</h3>
+        </div>
+
+        <div style="text-align: center; padding: 20px 0;">
+            <button class="query-button" id="analyzeBtn" onclick="analyzePolicy()">
+                <svg width="20" height="20" fill="none" stroke="currentColor" viewBox="0 0 24 24"
+                    style="margin-right: 8px;">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                        d="M14.752 11.168l-3.197-2.132A1 1 0 0010 9.87v4.263a1 1 0 001.555.832l3.197-2.132a1 1 0 000-1.664z" />
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                        d="M21 12a9 9 0 11-18 0 9 9 0 0118 0z" />
+                </svg>
+                开始今日政策爬取并解读
+            </button>
+        </div>
+
+        <div class="query-hint">
+            💡 提示：点击按钮即可自动启动政策爬取和AI智能解读流程
+        </div>
+    </div>
+
+    <!-- Policy Trend Chart Card -->
+    <div class="query-card">
+        <div class="query-header">
+            <div class="query-icon">
+                <svg width="20" height="20" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                        d="M9 19v-6a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2a2 2 0 002-2zm0 0V9a2 2 0 012-2h2a2 2 0 012 2v10m-6 0a2 2 0 002 2h2a2 2 0 002-2m0 0V5a2 2 0 012-2h2a2 2 0 012 2v14a2 2 0 01-2 2h-2a2 2 0 01-2-2z" />
+                </svg>
+            </div>
+            <h3 class="query-title">一周政策发布趋势</h3>
+        </div>
+        <div id="policyChart" style="width: 100%; height: 400px;"></div>
+        <div class="query-hint" style="margin-top: 16px;">
+            📊 一周内发表的政策或法规数量趋势(根据Ai统计)
+        </div>
+    </div>
+
+    <!-- Result Display Card -->
+    <div class="result-card" id="resultCard">
+        <!-- Empty State (default) -->
+        <div class="empty-state" id="emptyState">
+            <svg class="empty-icon" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5"
+                    d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z" />
+            </svg>
+            <div class="empty-text">暂无解读结果</div>
+            <div class="empty-hint">点击上方按钮开始今日政策爬取和解读</div>
+        </div>
+
+        <!-- Loading State -->
+        <div class="loading-state" id="loadingState" style="display: none;">
+            <div class="loading-spinner"></div>
+            <div class="loading-text">AI正在爬取和解读政策中，请稍候...</div>
+        </div>
+
+        <!-- Error State -->
+        <div class="error-state" id="errorState" style="display: none;">
+            <div class="error-icon">⚠️</div>
+            <div class="error-title">解读失败</div>
+            <div id="errorMessage"></div>
+        </div>
+
+        <!-- Result State -->
+        <div id="resultState" style="display: none;">
+            <div class="result-header">
+                <h3 class="result-title">解读结果</h3>
+                <span class="result-badge">AI生成</span>
+            </div>
+            <div class="result-content" id="resultContent"></div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+    function showState(state) {
+        // Hide all states
+        document.getElementById('emptyState').style.display = 'none';
+        document.getElementById('loadingState').style.display = 'none';
+        document.getElementById('errorState').style.display = 'none';
+        document.getElementById('resultState').style.display = 'none';
+
+        // Show requested state
+        if (state === 'empty') {
+            document.getElementById('emptyState').style.display = 'block';
+        } else if (state === 'loading') {
+            document.getElementById('loadingState').style.display = 'block';
+        } else if (state === 'error') {
+            document.getElementById('errorState').style.display = 'block';
+        } else if (state === 'result') {
+            document.getElementById('resultState').style.display = 'block';
+        }
+    }
+
+    function analyzePolicy() {
+        // Show loading state
+        showState('loading');
+
+        // Disable button
+        const btn = document.getElementById('analyzeBtn');
+        btn.disabled = true;
+        const originalHTML = btn.innerHTML;
+        btn.innerHTML = '<svg width="20" height="20" fill="none" stroke="currentColor" viewBox="0 0 24 24" style="margin-right: 8px; animation: spin 1s linear infinite;"><circle cx="12" cy="12" r="10" stroke-width="2"/></svg>正在爬取和解读中...';
+
+        // Call API (trigger mode - no query needed)
+        fetch('/api/policy-interpretation/analyze', {
+            method: 'POST',
+            headers: {
+                'Content-Type': 'application/json'
+            },
+            body: JSON.stringify({ query: '' })  // Empty query for trigger mode
+        })
+            .then(response => response.json())
+            .then(data => {
+                if (data.success) {
+                    // Show result
+                    showState('result');
+
+                    const resultContent = document.getElementById('resultContent');
+                    let resultText = data.data.result || '未获取到解读内容';
+
+                    // 前端清理：移除重复的错误信息
+                    const errorPatterns = [
+                        /无法解析[，,。.]*日期不对[，,。.]*/gi,
+                        /无法解析[，,。.]*日期不对[，,。.]*\n+/g
+                    ];
+                    
+                    errorPatterns.forEach(pattern => {
+                        resultText = resultText.replace(pattern, '');
+                    });
+                    
+                    // 移除重复的错误行
+                    const lines = resultText.split('\n');
+                    const cleanedLines = [];
+                    const seenErrors = new Set();
+                    
+                    lines.forEach(line => {
+                        const trimmed = line.trim();
+                        if (trimmed.includes('无法解析') || trimmed.includes('日期不对')) {
+                            if (seenErrors.has(trimmed)) {
+                                return; // 跳过重复的错误信息
+                            }
+                            seenErrors.add(trimmed);
+                            // 如果错误信息后面还有实际内容，提取实际内容
+                            const errorMatch = trimmed.match(/无法解析[，,。.]*日期不对[，,。.]*\s*(.+)/i);
+                            if (errorMatch && errorMatch[1]) {
+                                cleanedLines.push(errorMatch[1]);
+                                return;
+                            }
+                            return; // 跳过纯错误信息行
+                        }
+                        cleanedLines.push(line);
+                    });
+                    
+                    resultText = cleanedLines.join('\n').trim();
+
+                    // Format the result text (convert newlines to paragraphs)
+                    const formattedText = resultText
+                        .split('\n')
+                        .filter(line => line.trim() && !line.trim().match(/^无法解析|^日期不对/i))
+                        .map(line => `<p>${escapeHtml(line)}</p>`)
+                        .join('');
+
+                    resultContent.innerHTML = formattedText || `<p>${escapeHtml(resultText)}</p>`;
+                } else {
+                    // Show error
+                    showState('error');
+                    document.getElementById('errorMessage').textContent = data.error || '未知错误';
+                }
+            })
+            .catch(error => {
+                console.error('Error:', error);
+                showState('error');
+                document.getElementById('errorMessage').textContent = '网络请求失败: ' + error.message;
+            })
+            .finally(() => {
+                // Re-enable button
+                btn.disabled = false;
+                btn.innerHTML = originalHTML;
+            });
+    }
+
+    function escapeHtml(text) {
+        const div = document.createElement('div');
+        div.textContent = text;
+        return div.innerHTML;
+    }
+
+    // 加载政策趋势图表
+    function loadPolicyChart() {
+        const chartDom = document.getElementById('policyChart');
+        if (!chartDom) return;
+        
+        const myChart = echarts.init(chartDom);
+        
+        // 显示加载状态
+        myChart.showLoading({
+            text: '正在加载数据...',
+            color: '#0066CC',
+            textColor: '#666',
+            maskColor: 'rgba(255, 255, 255, 0.8)'
+        });
+
+        // 调用API获取政策数据
+        fetch('/api/policy-interpretation/trend', {
+            method: 'GET',
+            headers: {
+                'Content-Type': 'application/json'
+            }
+        })
+        .then(response => response.json())
+        .then(data => {
+            myChart.hideLoading();
+            
+            if (data.success && data.data) {
+                const chartData = data.data;
+                const dates = chartData.dates || [];
+                const counts = chartData.counts || [];
+                
+                const option = {
+                    tooltip: {
+                        trigger: 'axis',
+                        backgroundColor: 'rgba(255, 255, 255, 0.95)',
+                        borderColor: '#ddd',
+                        borderWidth: 1,
+                        textStyle: {
+                            color: '#333'
+                        },
+                        formatter: function(params) {
+                            const param = params[0];
+                            return `${param.axisValue}<br/>${param.marker}${param.seriesName}: <strong>${param.value}</strong> 项`;
+                        }
+                    },
+                    grid: {
+                        left: '3%',
+                        right: '4%',
+                        bottom: '3%',
+                        top: '10%',
+                        containLabel: true
+                    },
+                    xAxis: {
+                        type: 'category',
+                        boundaryGap: false,
+                        data: dates,
+                        axisLine: {
+                            lineStyle: {
+                                color: '#E5E7EB'
+                            }
+                        },
+                        axisLabel: {
+                            color: '#666',
+                            fontSize: 12
+                        }
+                    },
+                    yAxis: {
+                        type: 'value',
+                        name: '政策数量',
+                        nameTextStyle: {
+                            color: '#666',
+                            fontSize: 12
+                        },
+                        axisLine: {
+                            lineStyle: {
+                                color: '#E5E7EB'
+                            }
+                        },
+                        axisLabel: {
+                            color: '#666',
+                            fontSize: 12
+                        },
+                        splitLine: {
+                            lineStyle: {
+                                color: '#F3F4F6',
+                                type: 'dashed'
+                            }
+                        }
+                    },
+                    series: [{
+                        name: '政策发布数量',
+                        type: 'line',
+                        smooth: true,
+                        data: counts,
+                        lineStyle: {
+                            color: '#0066CC',
+                            width: 3
+                        },
+                        itemStyle: {
+                            color: '#0066CC'
+                        },
+                        areaStyle: {
+                            color: {
+                                type: 'linear',
+                                x: 0,
+                                y: 0,
+                                x2: 0,
+                                y2: 1,
+                                colorStops: [{
+                                    offset: 0,
+                                    color: 'rgba(0, 102, 204, 0.3)'
+                                }, {
+                                    offset: 1,
+                                    color: 'rgba(0, 102, 204, 0.05)'
+                                }]
+                            }
+                        },
+                        symbol: 'circle',
+                        symbolSize: 8,
+                        emphasis: {
+                            focus: 'series',
+                            itemStyle: {
+                                color: '#0050A0',
+                                borderColor: '#fff',
+                                borderWidth: 2
+                            }
+                        }
+                    }]
+                };
+                
+                myChart.setOption(option);
+            } else {
+                // 显示错误信息
+                chartDom.innerHTML = '<div style="text-align: center; padding: 100px 20px; color: var(--text-gray);">暂无数据<br/><span style="font-size: 12px;">' + (data.error || '数据加载失败') + '</span></div>';
+            }
+        })
+        .catch(error => {
+            console.error('Error loading policy chart:', error);
+            myChart.hideLoading();
+            chartDom.innerHTML = '<div style="text-align: center; padding: 100px 20px; color: #cc0000;">数据加载失败<br/><span style="font-size: 12px;">请刷新页面重试</span></div>';
+        });
+
+        // 窗口大小改变时调整图表
+        window.addEventListener('resize', function() {
+            if (myChart) {
+                myChart.resize();
+            }
+        });
+    }
+
+    // 页面加载完成后初始化图表
+    document.addEventListener('DOMContentLoaded', function() {
+        loadPolicyChart();
+    });
+</script>
+{% endblock %}

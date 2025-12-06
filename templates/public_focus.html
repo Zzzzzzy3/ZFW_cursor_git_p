@@ -1,0 +1,480 @@
+{% extends "base.html" %}
+
+{% block title %}群众焦点{% endblock %}
+
+{% block content %}
+<div class="page-header">
+    <h2>群众焦点</h2>
+    <p>分析群众咨询热点，提供政策解读</p>
+</div>
+
+<div style="display: flex; gap: 24px; height: calc(100vh - 180px); min-height: 600px;">
+    <!-- 左侧：扇形图 -->
+    <div class="card" style="flex: 0 0 350px; display: flex; flex-direction: column;">
+        <div class="card-header">
+            <h3>行业咨询统计</h3>
+        </div>
+        <div style="flex: 1; padding: 10px 0; display: flex; align-items: center; justify-content: center; min-height: 0;">
+            <div id="pie-chart" style="width: 100%; height: 100%; min-height: 300px;"></div>
+        </div>
+    </div>
+
+    <!-- 中间：总结框 -->
+    <div class="card" style="flex: 1; display: flex; flex-direction: column;">
+        <div class="card-header" style="display: flex; justify-content: space-between; align-items: center;">
+            <h3>群众咨询总结</h3>
+            <button onclick="refreshSummary()" class="btn btn-sm btn-ghost" style="font-size: 12px;">
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" style="margin-right: 4px;">
+                    <path d="M21.5 2v6h-6M2.5 22v-6h6M2 11.5a10 10 0 0118.8-4.3M22 12.5a10 10 0 01-18.8 4.2"/>
+                </svg>
+                刷新
+            </button>
+        </div>
+        <div style="flex: 1; padding: 20px 0; overflow-y: auto;">
+            <div id="summary-content" style="line-height: 1.8; color: var(--text-dark);">
+                <div style="text-align: center; padding: 40px; color: var(--text-gray);">
+                    <p>正在加载总结数据...</p>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- 右侧：AI对话框 -->
+    <div class="card" style="flex: 0 0 400px; display: flex; flex-direction: column; overflow: hidden;">
+        <div class="card-header">
+            <h3>AI咨询助手</h3>
+        </div>
+        <div style="flex: 1; display: flex; flex-direction: column; padding: 20px 0; min-height: 0; overflow: hidden;">
+            <!-- 对话历史 -->
+            <div id="chat-messages" style="flex: 1; overflow-y: auto; overflow-x: hidden; margin-bottom: 16px; padding: 0 12px; min-height: 0; max-height: 100%;">
+                <div style="padding: 12px; background: #F3F4F6; border-radius: 8px; margin-bottom: 12px; font-size: 14px; color: var(--text-gray);">
+                    <strong>系统提示：</strong>请输入您想咨询的问题，AI将为您提供内容摘要和解读。
+                </div>
+            </div>
+            
+            <!-- 输入框 -->
+            <div style="border-top: 1px solid var(--border-color); padding-top: 16px; flex-shrink: 0;">
+                <div style="display: flex; gap: 8px; padding: 0 12px;">
+                    <textarea 
+                        id="chat-input" 
+                        placeholder="请输入您的问题..."
+                        style="flex: 1; padding: 12px; border: 1px solid var(--border-color); border-radius: 8px; font-size: 14px; resize: none; min-height: 60px; font-family: inherit;"
+                        onkeydown="if(event.key === 'Enter' && !event.shiftKey) { event.preventDefault(); sendMessage(); }"
+                    ></textarea>
+                    <button onclick="sendMessage()" class="btn btn-primary" style="align-self: flex-end; padding: 12px 24px;">
+                        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" style="margin-right: 4px;">
+                            <path d="M22 2L11 13M22 2l-7 20-4-9-9-4 20-7z"/>
+                        </svg>
+                        发送
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_css %}
+<style>
+    #chat-messages {
+        scrollbar-width: thin;
+        scrollbar-color: #CBD5E1 #F3F4F6;
+    }
+    
+    #chat-messages::-webkit-scrollbar {
+        width: 8px;
+    }
+    
+    #chat-messages::-webkit-scrollbar-track {
+        background: #F3F4F6;
+        border-radius: 4px;
+        margin: 4px 0;
+    }
+    
+    #chat-messages::-webkit-scrollbar-thumb {
+        background: #CBD5E1;
+        border-radius: 4px;
+        border: 1px solid #F3F4F6;
+    }
+    
+    #chat-messages::-webkit-scrollbar-thumb:hover {
+        background: #94A3B8;
+    }
+    
+    #chat-messages::-webkit-scrollbar-thumb:active {
+        background: #64748B;
+    }
+    
+    .message-item {
+        margin-bottom: 16px;
+        animation: fadeIn 0.3s ease-in;
+    }
+    
+    @keyframes fadeIn {
+        from {
+            opacity: 0;
+            transform: translateY(10px);
+        }
+        to {
+            opacity: 1;
+            transform: translateY(0);
+        }
+    }
+    
+    .message-user {
+        text-align: right;
+    }
+    
+    .message-user .message-bubble {
+        display: inline-block;
+        background: var(--primary-blue);
+        color: white;
+        padding: 12px 16px;
+        border-radius: 12px 12px 4px 12px;
+        max-width: 85%;
+        font-size: 14px;
+        line-height: 1.5;
+        word-wrap: break-word;
+        word-break: break-word;
+        overflow-wrap: break-word;
+        box-sizing: border-box;
+    }
+    
+    .message-assistant {
+        text-align: left;
+        width: 100%;
+    }
+    
+    .message-user {
+        width: 100%;
+    }
+    
+    .message-assistant .message-bubble {
+        display: inline-block;
+        background: #F3F4F6;
+        color: var(--text-dark);
+        padding: 12px 16px;
+        border-radius: 12px 12px 12px 4px;
+        max-width: 100%;
+        width: 100%;
+        font-size: 14px;
+        line-height: 1.6;
+        white-space: pre-wrap;
+        word-wrap: break-word;
+        word-break: break-word;
+        overflow-wrap: break-word;
+        box-sizing: border-box;
+    }
+    
+    .message-loading {
+        text-align: left;
+        color: var(--text-gray);
+        font-size: 14px;
+        font-style: italic;
+    }
+</style>
+{% endblock %}
+
+{% block extra_js %}
+<script src="https://cdn.jsdelivr.net/npm/echarts@5.4.3/dist/echarts.min.js"></script>
+<script>
+    let pieChart = null;
+    
+    // 初始化扇形图
+    function initPieChart() {
+        const chartDom = document.getElementById('pie-chart');
+        if (!chartDom) {
+            return;
+        }
+        pieChart = echarts.init(chartDom);
+        
+        // 默认数据（将从API获取）
+        const option = {
+            tooltip: {
+                trigger: 'item',
+                formatter: '{a} <br/>{b}: {c} ({d}%)',
+                confine: true
+            },
+            legend: {
+                orient: 'vertical',
+                left: 'left',
+                top: 'middle',
+                textStyle: {
+                    fontSize: 11
+                },
+                itemWidth: 12,
+                itemHeight: 12,
+                itemGap: 8
+            },
+            series: [
+                {
+                    name: '咨询数量',
+                    type: 'pie',
+                    radius: ['35%', '65%'],
+                    center: ['60%', '50%'],
+                    avoidLabelOverlap: true,
+                    itemStyle: {
+                        borderRadius: 6,
+                        borderColor: '#fff',
+                        borderWidth: 2
+                    },
+                    label: {
+                        show: false
+                    },
+                    labelLine: {
+                        show: false
+                    },
+                    emphasis: {
+                        itemStyle: {
+                            shadowBlur: 10,
+                            shadowOffsetX: 0,
+                            shadowColor: 'rgba(0, 0, 0, 0.5)'
+                        },
+                        label: {
+                            show: true,
+                            fontSize: 12,
+                            fontWeight: 'bold',
+                            formatter: '{b}\n{c} ({d}%)'
+                        }
+                    },
+                    data: []
+                }
+            ]
+        };
+        
+        pieChart.setOption(option);
+        
+        // 延迟加载数据，确保图表已初始化
+        setTimeout(function() {
+            loadChartData();
+            if (pieChart) {
+                pieChart.resize();
+            }
+        }, 200);
+    }
+    
+    // 加载图表数据
+    function loadChartData() {
+        if (!pieChart) {
+            return;
+        }
+        fetch('/api/public-focus/stats')
+            .then(response => response.json())
+            .then(data => {
+                if (data.success && data.data && data.data.chart_data && pieChart) {
+                    pieChart.setOption({
+                        series: [{
+                            data: data.data.chart_data
+                        }]
+                    });
+                    // 确保图表正确渲染
+                    setTimeout(function() {
+                        if (pieChart) {
+                            pieChart.resize();
+                        }
+                    }, 100);
+                }
+            })
+            .catch(error => {
+                console.error('加载图表数据失败:', error);
+            });
+    }
+    
+    // 加载总结数据
+    function loadSummary() {
+        const summaryContent = document.getElementById('summary-content');
+        summaryContent.innerHTML = '<div style="text-align: center; padding: 40px; color: var(--text-gray);"><p>正在加载...</p></div>';
+        
+        fetch('/api/public-focus/summary')
+            .then(response => response.json())
+            .then(data => {
+                if (data.success && data.data && data.data.summary) {
+                    const summary = data.data.summary;
+                    // 格式化显示
+                    const formatted = summary.split('\n').map(line => {
+                        if (line.trim().startsWith('第') && line.includes('，')) {
+                            return `<div style="margin-bottom: 16px;"><strong style="color: var(--primary-blue);">${line}</strong></div>`;
+                        } else if (line.trim()) {
+                            return `<div style="margin-bottom: 12px; padding-left: 20px;">${line}</div>`;
+                        }
+                        return '';
+                    }).join('');
+                    
+                    summaryContent.innerHTML = formatted || '<div style="text-align: center; padding: 40px; color: var(--text-gray);"><p>暂无数据</p></div>';
+                } else {
+                    summaryContent.innerHTML = '<div style="text-align: center; padding: 40px; color: var(--text-gray);"><p>加载失败，请稍后重试</p></div>';
+                }
+            })
+            .catch(error => {
+                console.error('加载总结失败:', error);
+                summaryContent.innerHTML = '<div style="text-align: center; padding: 40px; color: var(--text-gray);"><p>加载失败，请稍后重试</p></div>';
+            });
+    }
+    
+    // 刷新总结
+    function refreshSummary() {
+        const btn = event.target.closest('button');
+        const originalText = btn.innerHTML;
+        btn.disabled = true;
+        btn.innerHTML = '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" style="margin-right: 4px; animation: spin 1s linear infinite;"><path d="M21.5 2v6h-6M2.5 22v-6h6M2 11.5a10 10 0 0118.8-4.3M22 12.5a10 10 0 01-18.8 4.2"/></svg>刷新中...';
+        
+        fetch('/api/public-focus/update', {
+            method: 'POST',
+            headers: {
+                'Content-Type': 'application/json'
+            }
+        })
+        .then(response => response.json())
+        .then(data => {
+            if (data.success) {
+                loadSummary();
+                loadChartData();
+            } else {
+                alert('刷新失败：' + (data.error || '未知错误'));
+            }
+            btn.disabled = false;
+            btn.innerHTML = originalText;
+        })
+        .catch(error => {
+            console.error('刷新失败:', error);
+            alert('刷新失败，请稍后重试');
+            btn.disabled = false;
+            btn.innerHTML = originalText;
+        });
+    }
+    
+    // 发送消息
+    function sendMessage() {
+        const input = document.getElementById('chat-input');
+        const question = input.value.trim();
+        
+        if (!question) {
+            return;
+        }
+        
+        // 清空输入框
+        input.value = '';
+        
+        // 添加用户消息
+        addMessage('user', question);
+        
+        // 添加加载提示
+        const loadingId = addMessage('loading', '正在思考中...');
+        
+        // 发送请求
+        fetch('/api/public-focus/chat', {
+            method: 'POST',
+            headers: {
+                'Content-Type': 'application/json'
+            },
+            body: JSON.stringify({ question: question })
+        })
+        .then(response => response.json())
+        .then(data => {
+            // 移除加载提示
+            removeMessage(loadingId);
+            
+            if (data.success && data.data && data.data.answer) {
+                addMessage('assistant', data.data.answer);
+            } else {
+                addMessage('assistant', '抱歉，无法获取回答。' + (data.error || ''));
+            }
+        })
+        .catch(error => {
+            console.error('发送消息失败:', error);
+            removeMessage(loadingId);
+            addMessage('assistant', '网络错误，请稍后重试。');
+        });
+    }
+    
+    // 添加消息
+    function addMessage(type, content) {
+        const messagesContainer = document.getElementById('chat-messages');
+        const messageId = 'msg-' + Date.now() + '-' + Math.random();
+        
+        let html = '';
+        if (type === 'user') {
+            html = `
+                <div class="message-item message-user" id="${messageId}">
+                    <div class="message-bubble">${escapeHtml(content)}</div>
+                </div>
+            `;
+        } else if (type === 'assistant') {
+            html = `
+                <div class="message-item message-assistant" id="${messageId}">
+                    <div class="message-bubble">${formatAnswer(content)}</div>
+                </div>
+            `;
+        } else if (type === 'loading') {
+            html = `
+                <div class="message-item message-loading" id="${messageId}">
+                    ${content}
+                </div>
+            `;
+        }
+        
+        messagesContainer.insertAdjacentHTML('beforeend', html);
+        // 滚动到底部，使用平滑滚动
+        setTimeout(function() {
+            messagesContainer.scrollTo({
+                top: messagesContainer.scrollHeight,
+                behavior: 'smooth'
+            });
+        }, 100);
+        
+        return messageId;
+    }
+    
+    // 移除消息
+    function removeMessage(messageId) {
+        const element = document.getElementById(messageId);
+        if (element) {
+            element.remove();
+        }
+    }
+    
+    // 格式化答案
+    function formatAnswer(text) {
+        // 将换行符转换为<br>
+        return escapeHtml(text).replace(/\n/g, '<br>');
+    }
+    
+    // HTML转义
+    function escapeHtml(text) {
+        const div = document.createElement('div');
+        div.textContent = text;
+        return div.innerHTML;
+    }
+    
+    // 页面加载时初始化
+    window.addEventListener('load', function() {
+        initPieChart();
+        loadSummary();
+        
+        // 添加旋转动画
+        const style = document.createElement('style');
+        style.textContent = `
+            @keyframes spin {
+                from { transform: rotate(0deg); }
+                to { transform: rotate(360deg); }
+            }
+        `;
+        document.head.appendChild(style);
+    });
+    
+    // 窗口大小改变时调整图表
+    window.addEventListener('resize', function() {
+        if (pieChart) {
+            pieChart.resize();
+        }
+    });
+    
+    // 确保图表在容器内正确渲染
+    setTimeout(function() {
+        if (pieChart) {
+            pieChart.resize();
+        }
+    }, 100);
+</script>
+{% endblock %}
+

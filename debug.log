@@ -1,0 +1,19 @@
+--- Inspecting https://www.jiangxi.gov.cn/jxsrmzf/jxyw/pc/list.html ---
+Status Code: 200
+Found large script 12 with length 40014
+Saved to script_dump_12.js
+
+==================================================
+
+--- Inspecting https://www.jiangxi.gov.cn/jxsrmzf/jxyw/pc/content/content_1996721281940066304.html ---
+Status Code: 200
+Found large script 14 with length 35408
+Saved to script_dump_14.js
+Keyword '省政府任命的国家工作人员' FOUND in raw HTML body.
+
+==================================================
+
+https://www.jiangxi.gov.cn/jxsrmzf/jxyw/pc/list.json: 302
+https://www.jiangxi.gov.cn/jxsrmzf/jxyw/pc/list.xml: 302
+https://www.jiangxi.gov.cn/jxsrmzf/jxyw/pc/list_1.json: 302
+https://www.jiangxi.gov.cn/api/list: 404

@@ -1,0 +1,881 @@
+{% extends "base.html" %}
+
+{% block title %}知识库管理{% endblock %}
+
+{% block extra_css %}
+<style>
+  /* Reuse global card */
+  .card {
+    margin-bottom: 24px;
+  }
+
+  .card-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 20px;
+    padding-bottom: 16px;
+    border-bottom: 1px solid #f1f1f1;
+  }
+
+  .card-header h3 {
+    margin: 0;
+    font-size: 18px;
+    font-weight: 600;
+    color: var(--text-dark);
+  }
+
+  .card-header small {
+    color: var(--text-gray);
+    font-size: 13px;
+  }
+
+  label {
+    display: block;
+    font-size: 14px;
+    font-weight: 500;
+    margin-bottom: 8px;
+    color: var(--text-dark);
+  }
+
+  input,
+  select,
+  textarea {
+    width: 100%;
+    font-size: 14px;
+    padding: 10px 14px;
+    border: 1px solid var(--border-color);
+    border-radius: 8px;
+    background: var(--white);
+    font-family: inherit;
+    transition: border-color 0.2s;
+  }
+
+  input:focus,
+  select:focus,
+  textarea:focus {
+    border-color: var(--primary-blue);
+    outline: none;
+    box-shadow: 0 0 0 3px rgba(0, 102, 204, 0.1);
+  }
+
+  .field {
+    margin-bottom: 16px;
+  }
+
+  .field-row {
+    display: flex;
+    gap: 16px;
+  }
+
+  .field-row .field {
+    flex: 1;
+  }
+
+  /* KB Sections */
+  .kb-section {
+    border-top: 1px solid #f1f1f1;
+    padding-top: 24px;
+    margin-top: 24px;
+  }
+
+  .kb-section:first-of-type {
+    border-top: none;
+    margin-top: 0;
+    padding-top: 0;
+  }
+
+  .kb-section-head {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    font-size: 14px;
+    margin-bottom: 16px;
+    color: var(--text-dark);
+    font-weight: 600;
+  }
+
+  .kb-section-head small {
+    font-weight: 400;
+    color: var(--text-gray);
+  }
+
+  .kb-list {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+    margin-bottom: 20px;
+  }
+
+  .kb-item {
+    border: 1px solid var(--border-color);
+    border-radius: 10px;
+    padding: 16px;
+    background: #F9FAFB;
+    transition: all 0.2s;
+  }
+
+  .kb-item:hover {
+    border-color: var(--primary-blue);
+    background: #F0F7FF;
+  }
+
+  .kb-item strong {
+    display: block;
+    font-size: 15px;
+    margin-bottom: 4px;
+    color: var(--text-dark);
+  }
+
+  .kb-item small {
+    font-size: 13px;
+    color: var(--text-gray);
+    display: block;
+    margin-bottom: 2px;
+  }
+
+  .kb-seg-toolbar {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 12px;
+    font-size: 13px;
+    color: var(--text-gray);
+    background: #f9fafb;
+    padding: 8px 12px;
+    border-radius: 8px;
+  }
+
+  .kb-seg-toolbar select {
+    width: auto;
+    padding: 4px 24px 4px 8px;
+    /* Extra padding for arrow if needed */
+    font-size: 13px;
+    border-radius: 6px;
+  }
+
+  .kb-seg-pager {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+
+  .kb-seg-pager button {
+    padding: 4px 10px;
+    font-size: 12px;
+    border-radius: 6px;
+    border: 1px solid var(--border-color);
+    background: white;
+    cursor: pointer;
+  }
+
+  .kb-seg-pager button:hover:not(:disabled) {
+    border-color: var(--primary-blue);
+    color: var(--primary-blue);
+  }
+
+  .kb-seg-pager button:disabled {
+    opacity: 0.4;
+    cursor: not-allowed;
+  }
+
+  .kb-actions {
+    margin-top: 10px;
+    display: flex;
+    gap: 10px;
+    flex-wrap: wrap;
+  }
+
+  .empty {
+    font-size: 14px;
+    color: var(--text-gray);
+    text-align: center;
+    padding: 20px;
+    background: #f9fafb;
+    border-radius: 8px;
+    border: 1px dashed var(--border-color);
+  }
+
+  /* Tables inside dataset page */
+  table {
+    width: 100%;
+    border-collapse: separate;
+    border-spacing: 0;
+    font-size: 14px;
+  }
+
+  table th {
+    text-align: left;
+    padding: 12px;
+    background: #F9FAFB;
+    color: var(--text-gray);
+    font-weight: 600;
+    border-bottom: 1px solid var(--border-color);
+  }
+
+  table td {
+    padding: 12px;
+    border-bottom: 1px solid var(--border-color);
+  }
+
+  table td.name {
+    font-weight: 500;
+    color: var(--primary-blue);
+  }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="page-header">
+  <h2>知识库管理</h2>
+  <p>管理 Dify 知识库、文档和文档块</p>
+</div>
+
+<div class="card">
+  <div class="card-header">
+    <h3>知识库管理</h3>
+    <small>Dify 数据集 API</small>
+  </div>
+  <div class="kb-section">
+    <div class="kb-section-head">
+      <span>默认知识库信息</span>
+      <small id="kb-dataset-hint">未设置</small>
+    </div>
+    <div id="kb-dataset-info" class="kb-list"></div>
+  </div>
+
+  <div class="kb-section">
+    <div class="kb-section-head">
+      <span>知识库列表</span>
+      <button type="button" class="btn btn-sm btn-ghost" id="kb-refresh-btn">刷新</button>
+    </div>
+    <div id="kb-datasets" class="kb-list"></div>
+    <form id="kb-dataset-form">
+      <input type="hidden" name="id" />
+      <div class="field">
+        <label>名称</label>
+        <input name="name" placeholder="例如：四川政务知识库" required />
+      </div>
+      <div class="field">
+        <label>描述</label>
+        <input name="description" placeholder="可选描述" />
+      </div>
+      <div class="kb-actions">
+        <button type="submit" class="btn btn-primary btn-sm">保存/创建</button>
+        <button type="button" class="btn btn-ghost btn-sm" onclick="resetDatasetForm()">取消</button>
+      </div>
+    </form>
+  </div>
+
+  <div class="kb-section" id="kb-doc-section">
+    <div class="kb-section-head">
+      <span>文档列表</span>
+      <small id="kb-doc-hint">默认知识库未设置</small>
+    </div>
+    <div id="kb-documents" class="kb-list"></div>
+    <form id="kb-doc-create-form">
+      <div class="field">
+        <label>新文档名称</label>
+        <input name="name" placeholder="例如：四川 12 月新闻" />
+      </div>
+      <div class="field">
+        <label>文档内容（文本创建）</label>
+        <textarea name="text" placeholder="在此粘贴文本内容"></textarea>
+      </div>
+      <div class="kb-actions">
+        <button type="submit" class="btn btn-primary btn-sm">创建文档</button>
+      </div>
+    </form>
+    <form id="kb-doc-update-form">
+      <input type="hidden" name="id" />
+      <div class="field">
+        <label>更新文档名称（可选）</label>
+        <input name="name" placeholder="新的文档名称" />
+      </div>
+      <div class="field">
+        <label>更新文本内容（可选）</label>
+        <textarea name="text" placeholder="输入文本以更新当前文档"></textarea>
+      </div>
+      <div class="kb-actions">
+        <button type="submit" class="btn btn-primary btn-sm">更新文档</button>
+        <button type="button" class="btn btn-ghost btn-sm" onclick="resetDocForm()">清空</button>
+      </div>
+    </form>
+  </div>
+
+  <div class="kb-section" id="kb-seg-section">
+    <div class="kb-section-head">
+      <span>文档块列表</span>
+      <small id="kb-seg-hint">默认文档未设置</small>
+    </div>
+    <div class="kb-seg-toolbar">
+      <div>
+        共 <span id="kb-seg-total">0</span> 个块， 每页
+        <select id="kb-seg-page-size">
+          <option value="10">10</option>
+          <option value="20">20</option>
+          <option value="50">50</option>
+        </select>
+        条
+      </div>
+      <div class="kb-seg-pager">
+        <button type="button" id="kb-seg-prev">上一页</button>
+        <span id="kb-seg-page-info">第 1 / 1 页</span>
+        <button type="button" id="kb-seg-next">下一页</button>
+      </div>
+    </div>
+    <div id="kb-segments" class="kb-list"></div>
+    <form id="kb-seg-create-form">
+      <div class="field">
+        <label>新增文档块</label>
+        <textarea name="text" placeholder="输入文档块内容"></textarea>
+      </div>
+      <div class="kb-actions">
+        <button type="submit" class="btn btn-primary btn-sm">新增块</button>
+      </div>
+    </form>
+    <form id="kb-seg-update-form">
+      <input type="hidden" name="id" />
+      <div class="field">
+        <label>修改文档块内容</label>
+        <textarea name="text" placeholder="选中块后可在此编辑"></textarea>
+      </div>
+      <div class="kb-actions">
+        <button type="submit" class="btn btn-primary btn-sm">更新块</button>
+        <button type="button" class="btn btn-ghost btn-sm" onclick="resetSegmentForm()">清空</button>
+      </div>
+    </form>
+  </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+  const datasetForm = document.getElementById("kb-dataset-form");
+  const docCreateForm = document.getElementById("kb-doc-create-form");
+  const docUpdateForm = document.getElementById("kb-doc-update-form");
+  const segCreateForm = document.getElementById("kb-seg-create-form");
+  const segUpdateForm = document.getElementById("kb-seg-update-form");
+  const refreshBtn = document.getElementById("kb-refresh-btn");
+  const segTotalEl = document.getElementById("kb-seg-total");
+  const segPageSizeSelect = document.getElementById("kb-seg-page-size");
+  const segPrevBtn = document.getElementById("kb-seg-prev");
+  const segNextBtn = document.getElementById("kb-seg-next");
+  const segPageInfo = document.getElementById("kb-seg-page-info");
+
+  let kbState = {
+    config: {},
+    datasets: { data: [] },
+    documents: { data: [] },
+    segments: { data: [] },
+    dataset_detail: null,
+  };
+  let segPagination = {
+    page: 1,
+    pageSize: Number(segPageSizeSelect?.value || 10),
+  };
+
+  function resetDatasetForm() {
+    datasetForm.reset();
+    datasetForm.querySelector('input[name="id"]').value = "";
+  }
+  function resetDocForm() {
+    docUpdateForm.reset();
+    docUpdateForm.querySelector('input[name="id"]').value = "";
+  }
+  function resetSegmentForm() {
+    segUpdateForm.reset();
+    segUpdateForm.querySelector('input[name="id"]').value = "";
+  }
+
+  async function kbRequest(url, options = {}) {
+    const opts = { method: options.method || "GET", headers: options.headers || {} };
+    opts.headers["Accept"] = "application/json";
+    if (options.body !== undefined) {
+      if (typeof options.body === "string" || options.body instanceof FormData) {
+        opts.body = options.body;
+      } else {
+        opts.body = JSON.stringify(options.body);
+        opts.headers["Content-Type"] = opts.headers["Content-Type"] || "application/json";
+      }
+    }
+    const res = await fetch(url, opts);
+    const data = await res.json().catch(() => ({}));
+    if (!res.ok || data.success === false) {
+      throw new Error(data.error || res.statusText);
+    }
+    return data;
+  }
+
+  function renderDatasets() {
+    const listEl = document.getElementById("kb-datasets");
+    listEl.innerHTML = "";
+    const datasets = kbState.datasets?.data || [];
+    if (!datasets.length) {
+      listEl.innerHTML = '<div class="empty">暂无知识库，请创建。</div>';
+      return;
+    }
+    datasets.forEach((ds) => {
+      const item = document.createElement("div");
+      item.className = "kb-item";
+      const isDefault = kbState.config?.default_dataset_id === ds.id;
+      item.innerHTML = `
+        <strong>${ds.name}${isDefault ? "（默认）" : ""}</strong>
+        <small>ID: ${ds.id}</small>
+        <small>${ds.description || "无描述"}</small>
+      `;
+      const actions = document.createElement("div");
+      actions.className = "kb-actions";
+
+      const defBtn = document.createElement("button");
+      defBtn.className = "btn btn-sm btn-primary";
+      defBtn.textContent = "设为默认";
+      defBtn.disabled = isDefault;
+      defBtn.addEventListener("click", () => setDefaultDataset(ds.id));
+
+      const editBtn = document.createElement("button");
+      editBtn.className = "btn btn-sm btn-ghost";
+      editBtn.textContent = "编辑";
+      editBtn.addEventListener("click", () => fillDatasetForm(ds.id, ds.name, ds.description || ""));
+
+      const delBtn = document.createElement("button");
+      delBtn.className = "btn btn-sm btn-ghost";
+      delBtn.textContent = "删除";
+      delBtn.addEventListener("click", () => deleteDataset(ds.id));
+
+      actions.appendChild(defBtn);
+      actions.appendChild(editBtn);
+      actions.appendChild(delBtn);
+      item.appendChild(actions);
+      listEl.appendChild(item);
+    });
+  }
+
+  function renderDatasetInfo() {
+    const hint = document.getElementById("kb-dataset-hint");
+    const infoEl = document.getElementById("kb-dataset-info");
+    const datasetId = kbState.config?.default_dataset_id || "";
+    infoEl.innerHTML = "";
+    if (!datasetId) {
+      hint.textContent = "未设置默认知识库";
+      infoEl.innerHTML = '<div class="empty">请在下方列表设为默认。</div>';
+      return;
+    }
+    hint.textContent = datasetId;
+    const detail = kbState.dataset_detail;
+    if (!detail) {
+      infoEl.innerHTML = '<div class="empty">正在加载知识库详情...</div>';
+      return;
+    }
+    const table = document.createElement("table");
+    table.innerHTML = `
+      <tbody>
+        <tr><th>名称</th><td>${detail.name || "-"}</td></tr>
+        <tr><th>描述</th><td>${detail.description || "-"}</td></tr>
+        <tr><th>文档数</th><td>${detail.document_count ?? "-"}</td></tr>
+        <tr><th>总字数</th><td>${detail.word_count ?? "-"}</td></tr>
+        <tr><th>索引模式</th><td>${detail.indexing_technique || "-"}</td></tr>
+      </tbody>
+    `;
+    infoEl.appendChild(table);
+  }
+
+  function fillDatasetForm(id, name, desc) {
+    datasetForm.querySelector('input[name="id"]').value = id;
+    datasetForm.querySelector('input[name="name"]').value = name;
+    datasetForm.querySelector('input[name="description"]').value = desc;
+  }
+
+  function renderDocuments() {
+    const hint = document.getElementById("kb-doc-hint");
+    const listEl = document.getElementById("kb-documents");
+    const datasetId = kbState.config?.default_dataset_id || "";
+    if (!datasetId) {
+      hint.textContent = "默认知识库未设置";
+      listEl.innerHTML = '<div class="empty">请先设置默认知识库。</div>';
+      toggleDocForms(true);
+      return;
+    }
+    hint.textContent = `默认知识库：${datasetId}`;
+    toggleDocForms(false);
+    const docs = Array.isArray(kbState.documents?.data)
+      ? kbState.documents.data
+      : kbState.documents?.data?.data || [];
+    listEl.innerHTML = "";
+    if (!docs.length) {
+      listEl.innerHTML = '<div class="empty">该知识库暂无文档。</div>';
+      return;
+    }
+    const table = document.createElement("table");
+    table.innerHTML = `
+      <thead>
+        <tr>
+          <th>名称</th>
+          <th>状态</th>
+          <th>分段模式</th>
+          <th>字符数</th>
+          <th>操作</th>
+        </tr>
+      </thead>
+    `;
+    const tbody = document.createElement("tbody");
+    docs.forEach((doc) => {
+      const tr = document.createElement("tr");
+      const isDefault = kbState.config?.default_document_id === doc.id;
+      const nameTd = document.createElement("td");
+      nameTd.className = "name";
+      nameTd.textContent = doc.name + (isDefault ? "（默认）" : "");
+      const statusTd = document.createElement("td");
+      statusTd.textContent = doc.indexing_status || "-";
+      const techTd = document.createElement("td");
+      techTd.textContent = doc.indexing_technique || "-";
+      const countTd = document.createElement("td");
+      countTd.textContent = doc.word_count ?? doc.characters ?? doc.tokens ?? "-";
+      const actionTd = document.createElement("td");
+      const actionBox = document.createElement("div");
+      actionBox.className = "kb-actions";
+
+      const defBtn = document.createElement("button");
+      defBtn.className = "btn btn-sm btn-primary";
+      defBtn.textContent = "设为默认";
+      defBtn.disabled = isDefault;
+      defBtn.addEventListener("click", () => setDefaultDocument(doc.id));
+
+      const editBtn = document.createElement("button");
+      editBtn.type = "button";
+      editBtn.className = "btn btn-sm btn-ghost";
+      editBtn.textContent = "更新";
+      editBtn.addEventListener("click", () => fillDocForm(doc));
+
+      const delBtn = document.createElement("button");
+      delBtn.type = "button";
+      delBtn.className = "btn btn-sm btn-ghost";
+      delBtn.textContent = "删除";
+      delBtn.addEventListener("click", () => deleteDocument(doc.id));
+
+      actionBox.appendChild(defBtn);
+      actionBox.appendChild(editBtn);
+      actionBox.appendChild(delBtn);
+      actionTd.appendChild(actionBox);
+
+      tr.appendChild(nameTd);
+      tr.appendChild(statusTd);
+      tr.appendChild(techTd);
+      tr.appendChild(countTd);
+      tr.appendChild(actionTd);
+      tbody.appendChild(tr);
+    });
+    table.appendChild(tbody);
+    listEl.appendChild(table);
+  }
+
+  function fillDocForm(doc) {
+    docUpdateForm.querySelector('input[name="id"]').value = doc.id;
+    docUpdateForm.querySelector('input[name="name"]').value = doc.name || "";
+    docUpdateForm.querySelector('textarea[name="text"]').value = "";
+  }
+
+  function toggleDocForms(disabled) {
+    [docCreateForm, docUpdateForm].forEach((form) => {
+      form.querySelectorAll("input, textarea, button").forEach((el) => (el.disabled = disabled));
+    });
+  }
+
+  function renderSegments() {
+    const hint = document.getElementById("kb-seg-hint");
+    const listEl = document.getElementById("kb-segments");
+    const docId = kbState.config?.default_document_id || "";
+    if (!docId) {
+      hint.textContent = "默认文档未设置";
+      listEl.innerHTML = '<div class="empty">请选择默认文档查看文档块。</div>';
+      toggleSegForms(true);
+      segTotalEl.textContent = "0";
+      segPageInfo.textContent = "第 1 / 1 页";
+      return;
+    }
+    hint.textContent = `默认文档：${docId}`;
+    toggleSegForms(false);
+    const docs = Array.isArray(kbState.documents?.data)
+      ? kbState.documents.data
+      : kbState.documents?.data?.data || [];
+    const currentDoc = docs.find((doc) => doc.id === kbState.config?.default_document_id);
+    if (currentDoc && currentDoc.indexing_status !== "completed") {
+      listEl.innerHTML =
+        '<div class="empty">当前文档正在索引（状态：' +
+        (currentDoc.indexing_status || "unknown") +
+        "），请稍候刷新。</div>";
+      toggleSegForms(true);
+      segTotalEl.textContent = "0";
+      segPageInfo.textContent = "第 1 / 1 页";
+      return;
+    }
+
+    const segments = kbState.segments?.data || [];
+    listEl.innerHTML = "";
+    if (!segments.length) {
+      listEl.innerHTML = '<div class="empty">该文档暂无文档块。</div>';
+      segTotalEl.textContent = "0";
+      segPageInfo.textContent = "第 1 / 1 页";
+      return;
+    }
+
+    const total = segments.length;
+    segTotalEl.textContent = String(total);
+    const pageSize = segPagination.pageSize || 10;
+    const totalPages = Math.max(1, Math.ceil(total / pageSize));
+    if (segPagination.page > totalPages) segPagination.page = totalPages;
+    if (segPagination.page < 1) segPagination.page = 1;
+    const start = (segPagination.page - 1) * pageSize;
+    const end = start + pageSize;
+    const pageSegments = segments.slice(start, end);
+
+    segPageInfo.textContent = `第 ${segPagination.page} / ${totalPages} 页`;
+    segPrevBtn.disabled = segPagination.page <= 1;
+    segNextBtn.disabled = segPagination.page >= totalPages;
+
+    pageSegments.forEach((seg) => {
+      const item = document.createElement("div");
+      item.className = "kb-item";
+      const strong = document.createElement("strong");
+      strong.textContent = `块 ID：${seg.id}`;
+      const preview = document.createElement("small");
+      const text = (seg.content || seg.text || "").replace(/\s+/g, " ");
+      preview.textContent = text.length > 80 ? text.slice(0, 80) + "…" : text || "（空内容）";
+      const actions = document.createElement("div");
+      actions.className = "kb-actions";
+
+      const editBtn = document.createElement("button");
+      editBtn.type = "button";
+      editBtn.className = "btn btn-sm btn-ghost";
+      editBtn.textContent = "编辑";
+      editBtn.addEventListener("click", () => fillSegmentForm(seg));
+
+      const delBtn = document.createElement("button");
+      delBtn.type = "button";
+      delBtn.className = "btn btn-sm btn-ghost";
+      delBtn.textContent = "删除";
+      delBtn.addEventListener("click", () => deleteSegment(seg.id));
+
+      actions.appendChild(editBtn);
+      actions.appendChild(delBtn);
+      item.appendChild(strong);
+      item.appendChild(preview);
+      item.appendChild(actions);
+      listEl.appendChild(item);
+    });
+  }
+
+  segPageSizeSelect.addEventListener("change", () => {
+    segPagination.pageSize = Number(segPageSizeSelect.value) || 10;
+    segPagination.page = 1;
+    renderSegments();
+  });
+
+  segPrevBtn.addEventListener("click", () => {
+    if (segPagination.page > 1) {
+      segPagination.page -= 1;
+      renderSegments();
+    }
+  });
+
+  segNextBtn.addEventListener("click", () => {
+    const segments = kbState.segments?.data || [];
+    const total = segments.length;
+    const totalPages = Math.max(1, Math.ceil(total / (segPagination.pageSize || 10)));
+    if (segPagination.page < totalPages) {
+      segPagination.page += 1;
+      renderSegments();
+    }
+  });
+
+  function fillSegmentForm(seg) {
+    segUpdateForm.querySelector('input[name="id"]').value = seg.id;
+    segUpdateForm.querySelector('textarea[name="text"]').value = seg.content || seg.text || "";
+  }
+
+  function toggleSegForms(disabled) {
+    [segCreateForm, segUpdateForm].forEach((form) => {
+      form.querySelectorAll("input, textarea, button").forEach((el) => (el.disabled = disabled));
+    });
+  }
+
+  function renderKnowledgeBase() {
+    renderDatasets();
+    renderDatasetInfo();
+    renderDocuments();
+    renderSegments();
+  }
+
+  async function loadKnowledgeBase(showError = false) {
+    try {
+      const data = await kbRequest("/kb/overview");
+      kbState = data.data;
+      renderKnowledgeBase();
+    } catch (err) {
+      console.error(err);
+      if (showError) alert("加载知识库失败：" + err.message);
+    }
+  }
+
+  datasetForm.addEventListener("submit", async (e) => {
+    e.preventDefault();
+    const id = datasetForm.querySelector('input[name="id"]').value.trim();
+    const payload = {
+      name: datasetForm.querySelector('input[name="name"]').value.trim(),
+      description: datasetForm.querySelector('input[name="description"]').value.trim(),
+    };
+    try {
+      if (id) {
+        await kbRequest(`/kb/datasets/${id}`, { method: "PATCH", body: payload });
+      } else {
+        await kbRequest("/kb/datasets", { method: "POST", body: payload });
+      }
+      resetDatasetForm();
+      loadKnowledgeBase();
+    } catch (err) {
+      alert("保存知识库失败：" + err.message);
+    }
+  });
+
+  docCreateForm.addEventListener("submit", async (e) => {
+    e.preventDefault();
+    if (!kbState.config?.default_dataset_id) {
+      alert("请先设置默认知识库");
+      return;
+    }
+    const payload = {
+      name: docCreateForm.querySelector('input[name="name"]').value.trim(),
+      text: docCreateForm.querySelector('textarea[name="text"]').value.trim(),
+    };
+    if (!payload.text) {
+      alert("文档内容不能为空");
+      return;
+    }
+    try {
+      await kbRequest("/kb/documents", { method: "POST", body: payload });
+      docCreateForm.reset();
+      loadKnowledgeBase();
+    } catch (err) {
+      alert("创建文档失败：" + err.message);
+    }
+  });
+
+  docUpdateForm.addEventListener("submit", async (e) => {
+    e.preventDefault();
+    const id = docUpdateForm.querySelector('input[name="id"]').value.trim();
+    if (!id) {
+      alert("请选择需要更新的文档");
+      return;
+    }
+    const payload = {
+      name: docUpdateForm.querySelector('input[name="name"]').value.trim() || undefined,
+      text: docUpdateForm.querySelector('textarea[name="text"]').value.trim() || undefined,
+    };
+    if (!payload.name && !payload.text) {
+      alert("请填写要更新的内容");
+      return;
+    }
+    try {
+      await kbRequest(`/kb/documents/${id}/update-by-text`, { method: "POST", body: payload });
+      docUpdateForm.reset();
+      loadKnowledgeBase();
+    } catch (err) {
+      alert("更新文档失败：" + err.message);
+    }
+  });
+
+  segCreateForm.addEventListener("submit", async (e) => {
+    e.preventDefault();
+    if (!kbState.config?.default_document_id) {
+      alert("请先设置默认文档");
+      return;
+    }
+    const text = segCreateForm.querySelector('textarea[name="text"]').value.trim();
+    if (!text) {
+      alert("请输入文档块内容");
+      return;
+    }
+    try {
+      await kbRequest("/kb/segments", { method: "POST", body: { text } });
+      segCreateForm.reset();
+      loadKnowledgeBase();
+    } catch (err) {
+      alert("创建文档块失败：" + err.message);
+    }
+  });
+
+  segUpdateForm.addEventListener("submit", async (e) => {
+    e.preventDefault();
+    const id = segUpdateForm.querySelector('input[name="id"]').value.trim();
+    const text = segUpdateForm.querySelector('textarea[name="text"]').value.trim();
+    if (!id) {
+      alert("请选择要更新的文档块");
+      return;
+    }
+    if (!text) {
+      alert("请输入新的内容");
+      return;
+    }
+    try {
+      await kbRequest(`/kb/segments/${id}`, { method: "POST", body: { text } });
+      segUpdateForm.reset();
+      loadKnowledgeBase();
+    } catch (err) {
+      alert("更新文档块失败：" + err.message);
+    }
+  });
+
+  refreshBtn.addEventListener("click", () => loadKnowledgeBase(true));
+
+  async function setDefaultDataset(id) {
+    try {
+      await kbRequest(`/kb/datasets/${id}/default`, { method: "POST" });
+      loadKnowledgeBase();
+    } catch (err) {
+      alert("设置默认知识库失败：" + err.message);
+    }
+  }
+
+  async function deleteDataset(id) {
+    if (!confirm("确认删除该知识库？此操作不可恢复。")) return;
+    try {
+      await kbRequest(`/kb/datasets/${id}`, { method: "DELETE" });
+      loadKnowledgeBase();
+    } catch (err) {
+      alert("删除知识库失败：" + err.message);
+    }
+  }
+
+  async function setDefaultDocument(id) {
+    try {
+      await kbRequest(`/kb/documents/${id}/default`, { method: "POST" });
+      loadKnowledgeBase();
+    } catch (err) {
+      alert("设置默认文档失败：" + err.message);
+    }
+  }
+
+  async function deleteDocument(id) {
+    if (!confirm("确认删除该文档？")) return;
+    try {
+      await kbRequest(`/kb/documents/${id}`, { method: "DELETE" });
+      loadKnowledgeBase();
+    } catch (err) {
+      alert("删除文档失败：" + err.message);
+    }
+  }
+
+  async function deleteSegment(id) {
+    if (!confirm("确认删除该文档块？")) return;
+    try {
+      await kbRequest(`/kb/segments/${id}`, { method: "DELETE" });
+      loadKnowledgeBase();
+    } catch (err) {
+      alert("删除文档块失败：" + err.message);
+    }
+  }
+
+  loadKnowledgeBase(true);
+  setInterval(() => loadKnowledgeBase(), 10000);
+</script>
+{% endblock %}

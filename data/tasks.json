@@ -1,0 +1,40 @@
+[
+  {
+    "id": 1764896686301,
+    "name": "大部分新闻",
+    "target_url": "",
+    "frequency": "一次性",
+    "start_time": "",
+    "rule_type": "css",
+    "rule_text": "",
+    "start_page": "1",
+    "end_page": "8",
+    "output_path": "data/sichuan_news.csv"
+  },
+  {
+    "id": 1764939162291,
+    "name": "test",
+    "target_url": "",
+    "frequency": "一次性",
+    "start_time": "",
+    "rule_type": "css",
+    "rule_text": "",
+    "start_page": "1",
+    "end_page": "2",
+    "output_path": "data/sichuan_news.csv",
+    "dataset_id": "8e7cd991-bb93-4f53-a52c-e83594bddef6"
+  },
+  {
+    "id": 1765015221998,
+    "name": "四川政府网",
+    "target_url": "",
+    "frequency": "一次性",
+    "start_time": "",
+    "rule_type": "css",
+    "rule_text": "",
+    "start_page": "1",
+    "end_page": "2",
+    "output_path": "data/sichuan_news.csv",
+    "dataset_id": "8e7cd991-bb93-4f53-a52c-e83594bddef6"
+  }
+]

@@ -1,0 +1,74 @@
+[
+  {
+    "id": "sc_gov_main",
+    "name": "四川省政府网 - 政务要闻",
+    "url": "https://www.sc.gov.cn/10462/13241/list.shtml",
+    "rules": null
+  },
+  {
+    "id": "cq_gov_regs",
+    "name": "重庆市司法局 - 政府规章库",
+    "url": "https://sfj.cq.gov.cn/xzwjk/page/shizhengfu/guizhangku/index.html",
+    "rules": {
+      "first_page": "https://sfj.cq.gov.cn/xzwjk/page/shizhengfu/guizhangku/index.html",
+      "page_template": "https://sfj.cq.gov.cn/xzwjk/page/shizhengfu/guizhangku/index_{page}.html",
+      "list_selector": ".list li",
+      "link_selector": "a",
+      "date_selector": "span",
+      "detail_selector": "#zoom,.article,.article-content",
+      "detail_date_selector": ".time,.date",
+      "max_pages": 20
+    }
+  },
+  {
+    "id": "yn_gov_policy",
+    "name": "云南省政府网 - 政策解读",
+    "url": "https://www.yn.gov.cn/zwgk/zcjd/index.html",
+    "rules": {
+      "first_page": "https://www.yn.gov.cn/zwgk/zcjd/index.html",
+      "page_template": "https://www.yn.gov.cn/zwgk/zcjd/index_{page}.html",
+      "list_selector": ".zwgk-lists li",
+      "link_selector": "a",
+      "date_selector": "span",
+      "detail_selector": "#content,.article,.article-con",
+      "detail_date_selector": ".time,.date",
+      "max_pages": 15
+    }
+  },
+  {
+    "id": "gov_cn_policy",
+    "name": "中国政府网 - 政策文件",
+    "url": "https://www.gov.cn/zhengce/index.htm",
+    "rules": {
+      "first_page": "https://www.gov.cn/zhengce/index.htm",
+      "page_template": "https://www.gov.cn/zhengce/index_{page}.htm",
+      "list_selector": ".news_box li",
+      "link_selector": "a",
+      "date_selector": "span",
+      "detail_selector": "#UCAP-CONTENT,.article,.pages_content",
+      "detail_date_selector": ".pages-date,.date",
+      "max_pages": 10
+    }
+  },
+  {
+    "id": "cq_gov_jrcq",
+    "name": "重庆市政府网 - 今日重庆",
+    "url": "https://www.cq.gov.cn/ywdt/jrcq/index_1.html",
+    "rules": {
+      "first_page": "https://www.cq.gov.cn/ywdt/jrcq/index_1.html",
+      "page_template": "https://www.cq.gov.cn/ywdt/jrcq/index_{page}.html",
+      "list_selector": ".list li, .list1 li",
+      "link_selector": "a",
+      "date_selector": "span",
+      "detail_selector": "#zoom,.article,.article-content,.pages_content",
+      "detail_date_selector": ".pages-date,.time,.date",
+      "max_pages": 30
+    }
+  },
+  {
+    "id": "1764939090402",
+    "name": "jx",
+    "url": "https://www.jiangxi.gov.cn/jxsrmzf/jxyw/pc/list.html",
+    "rules": null
+  }
+]

@@ -1,0 +1,601 @@
+{% extends "base.html" %}
+
+{% block title %}流水线概览{% endblock %}
+
+{% block extra_css %}
+<!-- ECharts CDN -->
+<script src="https://cdn.jsdelivr.net/npm/echarts@5.5.0/dist/echarts.min.js"></script>
+<style>
+  .dashboard-container {
+    max-width: 1600px;
+    margin: 0 auto;
+  }
+
+  /* 分组卡片样式 */
+  .section-group {
+    background: var(--white);
+    border-radius: var(--border-radius);
+    box-shadow: var(--shadow);
+    padding: 28px;
+    margin-bottom: 24px;
+    border: 1px solid rgba(0, 0, 0, 0.03);
+  }
+
+  .section-header {
+    display: flex;
+    align-items: center;
+    margin-bottom: 20px;
+    padding-bottom: 16px;
+    border-bottom: 2px solid #f0f0f0;
+  }
+
+  .section-icon {
+    width: 40px;
+    height: 40px;
+    border-radius: 10px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 20px;
+    margin-right: 12px;
+    background: linear-gradient(135deg, var(--primary-blue), var(--secondary-blue));
+    color: white;
+  }
+
+  .section-title {
+    font-size: 20px;
+    font-weight: 600;
+    color: var(--text-dark);
+  }
+
+  .section-desc {
+    font-size: 13px;
+    color: var(--text-gray);
+    margin-top: 4px;
+  }
+
+  .module-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+    gap: 16px;
+  }
+
+  .module-card {
+    background: #fafbfc;
+    border-radius: 12px;
+    padding: 20px;
+    text-decoration: none;
+    color: inherit;
+    transition: all 0.3s ease;
+    border: 2px solid transparent;
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    position: relative;
+    overflow: hidden;
+  }
+
+  .module-card::before {
+    content: '';
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 3px;
+    background: linear-gradient(90deg, var(--primary-blue), #00cc99);
+    transform: scaleX(0);
+    transform-origin: left;
+    transition: transform 0.3s ease;
+  }
+
+  .module-card:hover::before {
+    transform: scaleX(1);
+  }
+
+  .module-card:hover {
+    transform: translateY(-4px);
+    box-shadow: 0 8px 20px rgba(0, 102, 204, 0.12);
+    border-color: var(--primary-blue);
+    background: white;
+  }
+
+  .module-icon {
+    width: 48px;
+    height: 48px;
+    margin-bottom: 12px;
+    border-radius: 10px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    background: white;
+    padding: 0;
+  }
+
+  .module-icon svg {
+    width: 100%;
+    height: 100%;
+  }
+
+  .stat-icon {
+    width: 40px;
+    height: 40px;
+    margin-bottom: 12px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+
+  .stat-icon svg {
+    width: 100%;
+    height: 100%;
+  }
+
+  .section-icon svg {
+    width: 24px;
+    height: 24px;
+  }
+
+  .module-title {
+    font-size: 15px;
+    font-weight: 600;
+    color: var(--text-dark);
+    margin: 0 0 6px;
+  }
+
+  .module-desc {
+    font-size: 12px;
+    color: var(--text-gray);
+    line-height: 1.4;
+    margin: 0;
+  }
+
+  /* 统计图表区域 */
+  .stats-section {
+    display: grid;
+    grid-template-columns: 2fr 1fr;
+    gap: 24px;
+    margin-bottom: 24px;
+  }
+
+  .chart-card {
+    background: var(--white);
+    border-radius: var(--border-radius);
+    box-shadow: var(--shadow);
+    padding: 28px;
+    border: 1px solid rgba(0, 0, 0, 0.03);
+    min-height: 450px;
+    display: flex;
+    flex-direction: column;
+  }
+
+  .chart-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 20px;
+    padding-bottom: 16px;
+    border-bottom: 2px solid #f0f0f0;
+  }
+
+  .chart-title {
+    font-size: 18px;
+    font-weight: 600;
+    color: var(--text-dark);
+  }
+
+  .chart-subtitle {
+    font-size: 13px;
+    color: var(--text-gray);
+    margin-top: 4px;
+  }
+
+  #mainChart {
+    flex: 1;
+    width: 100%;
+    min-height: 380px;
+  }
+
+  .stats-grid {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 16px;
+  }
+
+  .stat-card {
+    background: linear-gradient(135deg, #f8fafc, #ffffff);
+    border-radius: 12px;
+    padding: 20px;
+    border: 1px solid rgba(0, 102, 204, 0.1);
+    transition: all 0.3s ease;
+  }
+
+  .stat-card:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 4px 12px rgba(0, 102, 204, 0.1);
+  }
+
+  .stat-value {
+    font-size: 32px;
+    font-weight: 700;
+    color: var(--primary-blue);
+    margin-bottom: 8px;
+    line-height: 1;
+  }
+
+  .stat-label {
+    font-size: 13px;
+    color: var(--text-gray);
+    font-weight: 500;
+  }
+
+
+  @media (max-width: 1200px) {
+    .stats-section {
+      grid-template-columns: 1fr;
+    }
+    
+    .module-grid {
+      grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+    }
+  }
+
+  @media (max-width: 768px) {
+    .module-grid {
+      grid-template-columns: 1fr;
+    }
+    
+    .stats-grid {
+      grid-template-columns: 1fr;
+    }
+  }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="page-header">
+  <h2>流水线概览</h2>
+  <p>数据智能分析平台总览</p>
+</div>
+
+<div class="dashboard-container">
+  <!-- 统计概览 -->
+  <div class="stats-section">
+    <!-- 左侧：主要图表 -->
+    <div class="chart-card">
+      <div class="chart-header">
+        <div>
+          <div class="chart-title">平台数据统计</div>
+          <div class="chart-subtitle">实时数据概览</div>
+        </div>
+      </div>
+      <div id="mainChart"></div>
+    </div>
+
+    <!-- 右侧：关键指标 -->
+    <div class="stats-grid">
+      <div class="stat-card">
+        <div class="stat-icon">
+          <svg viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+            <path d="M12 2L2 7L12 12L22 7L12 2Z" stroke="#0066CC" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+            <path d="M2 17L12 22L22 17" stroke="#0066CC" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+            <path d="M2 12L12 17L22 12" stroke="#0066CC" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+          </svg>
+        </div>
+        <div class="stat-value" id="stat-tasks">0</div>
+        <div class="stat-label">爬虫任务总数</div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-icon">
+          <svg viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+            <path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20" stroke="#0066CC" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+            <path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z" stroke="#0066CC" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+            <path d="M8 7h8M8 12h8M8 17h4" stroke="#0066CC" stroke-width="2" stroke-linecap="round"/>
+          </svg>
+        </div>
+        <div class="stat-value" id="stat-docs">0</div>
+        <div class="stat-label">知识库文档</div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-icon">
+          <svg viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+            <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z" stroke="#0066CC" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+            <path d="M14 2v6h6M16 13H8M16 17H8M10 9H8" stroke="#0066CC" stroke-width="2" stroke-linecap="round"/>
+          </svg>
+        </div>
+        <div class="stat-value" id="stat-reports">0</div>
+        <div class="stat-label">生成报告数</div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-icon">
+          <svg viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+            <path d="M20 6L9 17l-5-5" stroke="#0066CC" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+          </svg>
+        </div>
+        <div class="stat-value" id="stat-executions">0</div>
+        <div class="stat-label">执行记录数</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- 数据生产流水线 -->
+  <div class="section-group">
+    <div class="section-header">
+      <div class="section-icon">
+        <svg viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+          <rect x="3" y="3" width="7" height="7" rx="1" stroke="currentColor" stroke-width="2"/>
+          <rect x="14" y="3" width="7" height="7" rx="1" stroke="currentColor" stroke-width="2"/>
+          <rect x="3" y="14" width="7" height="7" rx="1" stroke="currentColor" stroke-width="2"/>
+          <rect x="14" y="14" width="7" height="7" rx="1" stroke="currentColor" stroke-width="2"/>
+        </svg>
+      </div>
+      <div>
+        <div class="section-title">数据生产流水线</div>
+        <div class="section-desc">自动化数据采集和处理流程</div>
+      </div>
+    </div>
+    <div class="module-grid">
+      <a href="/task" class="module-card">
+        <div class="module-icon" style="background: linear-gradient(135deg, #E6F0FF, #CCE0FF);">
+          <svg viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+            <path d="M12 2L2 7L12 12L22 7L12 2Z" stroke="#0066CC" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" fill="#0066CC" fill-opacity="0.1"/>
+            <path d="M2 17L12 22L22 17" stroke="#0066CC" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" fill="#0066CC" fill-opacity="0.1"/>
+            <path d="M2 12L12 17L22 12" stroke="#0066CC" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" fill="#0066CC" fill-opacity="0.1"/>
+          </svg>
+        </div>
+        <h3 class="module-title">自动化爬虫</h3>
+        <p class="module-desc">配置和管理自动化爬虫任务，抓取网络数据</p>
+      </a>
+      <a href="/domain-policies" class="module-card">
+        <div class="module-icon" style="background: linear-gradient(135deg, #E6F0FF, #CCE0FF);">
+          <svg viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+            <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z" stroke="#0066CC" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" fill="#0066CC" fill-opacity="0.1"/>
+            <path d="M14 2v6h6M16 13H8M16 17H8M10 9H8" stroke="#0066CC" stroke-width="2" stroke-linecap="round"/>
+          </svg>
+        </div>
+        <h3 class="module-title">各领域政策解读</h3>
+        <p class="module-desc">AI智能分析经济、民生、环保、教育等领域政策</p>
+      </a>
+    </div>
+  </div>
+
+  <!-- 智能分析工作流 -->
+  <div class="section-group">
+    <div class="section-header">
+      <div class="section-icon">
+        <svg viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+          <path d="M12 2L2 7L12 12L22 7L12 2Z" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+          <path d="M2 17L12 22L22 17" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+          <path d="M2 12L12 17L22 12" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+          <circle cx="12" cy="12" r="2" fill="currentColor"/>
+        </svg>
+      </div>
+      <div>
+        <div class="section-title">智能分析工作流</div>
+        <div class="section-desc">AI驱动的智能分析和决策支持</div>
+      </div>
+    </div>
+    <div class="module-grid">
+      <a href="/dashboard/regional" class="module-card">
+        <div class="module-icon" style="background: linear-gradient(135deg, #E0F2FE, #BAE6FD);">
+          <svg viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+            <path d="M3 12l2-2m0 0l7-7 7 7M5 10v10a1 1 0 0 0 1 1h3m10-11l2 2m-2-2v10a1 1 0 0 1-1 1h-3m-6 0a1 1 0 0 0 1-1v-4a1 1 0 0 1 1-1h2a1 1 0 0 1 1 1v4a1 1 0 0 0 1 1m-6 0h6" stroke="#0284C7" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" fill="#0284C7" fill-opacity="0.1"/>
+          </svg>
+        </div>
+        <h3 class="module-title">各地政企舆情</h3>
+        <p class="module-desc">分析各地区政企会议和舆情动态</p>
+      </a>
+      <a href="/public-focus" class="module-card">
+        <div class="module-icon" style="background: linear-gradient(135deg, #D1FAE5, #A7F3D0);">
+          <svg viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+            <path d="M17 20h5v-2a3 3 0 0 0-5.356-1.857M17 20H7m10 0v-2c0-.656-.126-1.283-.356-1.857M7 20H2v-2a3 3 0 0 1 5.356-1.857M7 20v-2c0-.656.126-1.283.356-1.857m0 0a5.002 5.002 0 0 1 9.288 0M15 7a3 3 0 1 1-6 0 3 3 0 0 1 6 0zm6 3a2 2 0 1 1-4 0 2 2 0 0 1 4 0zM7 10a2 2 0 1 1-4 0 2 2 0 0 1 4 0z" stroke="#10B981" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" fill="#10B981" fill-opacity="0.1"/>
+          </svg>
+        </div>
+        <h3 class="module-title">群众焦点</h3>
+        <p class="module-desc">分析群众咨询热点，提供政策解读</p>
+      </a>
+      <a href="/policy-interpretation" class="module-card">
+        <div class="module-icon" style="background: linear-gradient(135deg, #FEE2E2, #FECACA);">
+          <svg viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+            <path d="M19 20H5a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2v1m2 13a2 2 0 0 1-2-2V7m2 13a2 2 0 0 0 2-2V9a2 2 0 0 0-2-2h-2m-4-3H9M7 16h6M7 12h2m-2 4h2m4-4h2m-2 4h2" stroke="#EF4444" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" fill="#EF4444" fill-opacity="0.1"/>
+          </svg>
+        </div>
+        <h3 class="module-title">今日政策解读</h3>
+        <p class="module-desc">获取最新的政策解读和分析</p>
+      </a>
+      <a href="/report-gen" class="module-card">
+        <div class="module-icon" style="background: linear-gradient(135deg, #FEF3C7, #FDE68A);">
+          <svg viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+            <path d="M9 12h6m-6 4h6m2 5H7a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h5.586a1 1 0 0 1 .707.293l5.414 5.414a1 1 0 0 1 .293.707V19a2 2 0 0 1-2 2z" stroke="#F59E0B" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" fill="#F59E0B" fill-opacity="0.1"/>
+          </svg>
+        </div>
+        <h3 class="module-title">报告生成</h3>
+        <p class="module-desc">智能AI报告生成和分析</p>
+      </a>
+    </div>
+  </div>
+
+  <!-- 成果管理 -->
+  <div class="section-group">
+    <div class="section-header">
+      <div class="section-icon">
+        <svg viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+          <path d="M20 7l-8-4-8 4m16 0l-8 4m8-4v10l-8 4m0-10L4 7m8 4v10M4 7v10l8 4" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+        </svg>
+      </div>
+      <div>
+        <div class="section-title">成果管理</div>
+        <div class="section-desc">管理和查看平台产生的数据和成果</div>
+      </div>
+    </div>
+    <div class="module-grid">
+      <a href="/dataset" class="module-card">
+        <div class="module-icon" style="background: linear-gradient(135deg, #E0E7FF, #C7D2FE);">
+          <svg viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+            <path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20" stroke="#6366F1" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" fill="#6366F1" fill-opacity="0.1"/>
+            <path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z" stroke="#6366F1" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" fill="#6366F1" fill-opacity="0.1"/>
+            <path d="M8 7h8M8 12h8M8 17h4" stroke="#6366F1" stroke-width="2" stroke-linecap="round"/>
+          </svg>
+        </div>
+        <h3 class="module-title">知识库管理</h3>
+        <p class="module-desc">管理Dify知识库和文档</p>
+      </a>
+      <a href="/reports" class="module-card">
+        <div class="module-icon" style="background: linear-gradient(135deg, #FEF3C7, #FDE68A);">
+          <svg viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+            <path d="M9 12h6m-6 4h6m2 5H7a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h5.586a1 1 0 0 1 .707.293l5.414 5.414a1 1 0 0 1 .293.707V19a2 2 0 0 1-2 2z" stroke="#F59E0B" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" fill="#F59E0B" fill-opacity="0.1"/>
+          </svg>
+        </div>
+        <h3 class="module-title">报告管理</h3>
+        <p class="module-desc">查看和管理生成的报告文件</p>
+      </a>
+    </div>
+  </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script type="text/javascript">
+  document.addEventListener('DOMContentLoaded', function () {
+    var chartDom = document.getElementById('mainChart');
+    var myChart = echarts.init(chartDom);
+    var option;
+
+    // Fetch data from API
+    fetch('/api/stats')
+      .then(response => response.json())
+      .then(data => {
+        // 更新统计卡片
+        document.getElementById('stat-tasks').textContent = data.crawler.total_tasks || 0;
+        document.getElementById('stat-docs').textContent = data.kb.doc_count || 0;
+        document.getElementById('stat-reports').textContent = data.reports.total || 0;
+        document.getElementById('stat-executions').textContent = data.crawler.executions || 0;
+
+        // 准备图表数据 - 使用实际数据
+        const chartData = data.kb.composition || [];
+        
+        // 如果没有数据，使用默认值
+        if (chartData.length === 0) {
+          chartData.push(
+            { name: '爬虫任务', value: data.crawler.total_tasks || 0 },
+            { name: '知识库文档', value: data.kb.doc_count || 0 },
+            { name: '生成报告', value: data.reports.total || 0 },
+            { name: '执行记录', value: data.crawler.executions || 0 }
+          );
+        }
+
+        // 过滤掉值为0的数据
+        const filteredData = chartData.filter(item => item.value > 0);
+        
+        // 如果所有数据都是0，显示提示
+        if (filteredData.length === 0) {
+          chartDom.innerHTML = '<div style="text-align: center; padding: 100px 20px; color: var(--text-gray);">暂无数据<br/><span style="font-size: 12px;">请先使用平台功能生成数据</span></div>';
+          return;
+        }
+
+        option = {
+          tooltip: {
+            trigger: 'item',
+            formatter: function (params) {
+              return `<strong>${params.name}</strong><br/>数量: ${params.value}<br/>占比: ${params.percent}%`;
+            },
+            backgroundColor: 'rgba(255, 255, 255, 0.95)',
+            borderColor: '#ddd',
+            borderWidth: 1,
+            textStyle: {
+              color: '#333'
+            }
+          },
+          legend: {
+            orient: 'vertical',
+            right: '8%',
+            top: 'center',
+            itemGap: 20,
+            textStyle: {
+              fontSize: 13,
+              color: '#666',
+              fontWeight: 500
+            },
+            icon: 'circle',
+            formatter: function (name) {
+              const item = filteredData.find(d => d.name === name);
+              return `${name} (${item ? item.value : 0})`;
+            }
+          },
+          series: [
+            {
+              name: '平台数据',
+              type: 'pie',
+              radius: ['45%', '75%'],
+              center: ['38%', '50%'],
+              avoidLabelOverlap: true,
+              itemStyle: {
+                borderRadius: 8,
+                borderColor: '#fff',
+                borderWidth: 3
+              },
+              label: {
+                show: false
+              },
+              labelLine: {
+                show: false
+              },
+              emphasis: {
+                label: {
+                  show: true,
+                  fontSize: 20,
+                  fontWeight: 'bold',
+                  formatter: function (params) {
+                    return `${params.name}\n${params.value}`;
+                  }
+                },
+                itemStyle: {
+                  shadowBlur: 20,
+                  shadowOffsetX: 0,
+                  shadowColor: 'rgba(0, 0, 0, 0.3)'
+                }
+              },
+              data: filteredData.map((item, index) => {
+                const colors = [
+                  { start: '#0066CC', end: '#0052a3' },  // 蓝色 - 爬虫任务
+                  { start: '#00cc99', end: '#00a37a' },  // 绿色 - 知识库文档
+                  { start: '#ee6666', end: '#cc4444' },  // 红色 - 生成报告
+                  { start: '#fac858', end: '#d9a73b' },  // 黄色 - 执行记录
+                  { start: '#73c0de', end: '#5a9dc4' },  // 青色
+                  { start: '#3ba272', end: '#2d8259' }   // 深绿
+                ];
+                const colorPair = colors[index % colors.length];
+                return {
+                  value: item.value,
+                  name: item.name,
+                  itemStyle: {
+                    color: {
+                      type: 'linear',
+                      x: 0, y: 0, x2: 0, y2: 1,
+                      colorStops: [
+                        { offset: 0, color: colorPair.start },
+                        { offset: 1, color: colorPair.end }
+                      ]
+                    }
+                  }
+                };
+              })
+            }
+          ]
+        };
+
+        option && myChart.setOption(option);
+      })
+      .catch(error => {
+        console.error('Error fetching stats:', error);
+        chartDom.innerHTML = '<div style="text-align: center; padding: 100px 20px; color: #cc0000;">数据加载失败<br/><span style="font-size: 12px;">请刷新页面重试</span></div>';
+      });
+
+    // Resize chart on window resize
+    window.addEventListener('resize', function () {
+      if (myChart) {
+        myChart.resize();
+      }
+    });
+  });
+</script>
+{% endblock %}

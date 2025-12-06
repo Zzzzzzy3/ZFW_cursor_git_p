@@ -1,0 +1,371 @@
+[
+  {
+    "task_id": 1764750335504,
+    "task_name": "未命名任务",
+    "start_time": "2025-12-03 16:25:37",
+    "end_time": "2025-12-03 16:25:38",
+    "count": 0,
+    "status": "failed",
+    "message": "missing ), unterminated subpattern at position 16"
+  },
+  {
+    "task_id": 1764750364661,
+    "task_name": "未命名任务",
+    "start_time": "2025-12-03 16:26:05",
+    "end_time": "2025-12-03 16:26:44",
+    "count": 30,
+    "status": "success",
+    "message": "抓取 30 条，输出：data\\sichuan_news.csv"
+  },
+  {
+    "task_id": 1764753685600,
+    "task_name": "未命名任务",
+    "start_time": "2025-12-03 17:21:27",
+    "end_time": "2025-12-03 17:22:24",
+    "count": 30,
+    "status": "success",
+    "message": "抓取 30 条，输出：data\\sichuan_news4.csv；已导入知识库文档 ba813130-b0bd-49bd-8e13-f7a18fc12bd2"
+  },
+  {
+    "task_id": 1764754089127,
+    "task_name": "10",
+    "start_time": "2025-12-03 17:28:10",
+    "end_time": "2025-12-03 17:29:02",
+    "count": 30,
+    "status": "success",
+    "message": "抓取 30 条，输出：data\\sichuan_news5.csv；已创建知识库 2b09b9c9-0e74-4ebc-b27d-8515b9612ba9 并导入文档 cbeada3f-4e74-4ce4-a8c8-b2181eb848c9"
+  },
+  {
+    "task_id": 1764755150780,
+    "task_name": "茄子",
+    "start_time": "2025-12-03 17:45:53",
+    "end_time": "2025-12-03 17:46:39",
+    "count": 30,
+    "status": "success",
+    "message": "抓取 30 条，输出：data\\sichuan_news7.csv；已创建知识库 3882b881-7e25-4de9-8210-7baeb5ccabda 并导入文档 38fbf118-c0f2-48b1-8d7e-4b59107cdcb7"
+  },
+  {
+    "task_id": 1764755528786,
+    "task_name": "a",
+    "start_time": "2025-12-03 17:52:14",
+    "end_time": "2025-12-03 17:52:54",
+    "count": 30,
+    "status": "success",
+    "message": "抓取 30 条，输出：data\\sichuan_news11.csv；已创建知识库 0ee94bc9-4ca6-417e-bd27-9b59d5c83ae1 并导入 7 个文档"
+  },
+  {
+    "task_id": 1764756011388,
+    "task_name": "茄子1",
+    "start_time": "2025-12-03 18:00:13",
+    "end_time": "2025-12-03 18:00:50",
+    "count": 30,
+    "status": "success",
+    "message": "抓取 30 条，输出：data\\sichuan_news.csv；已创建知识库 e19454aa-e186-449b-b20a-2a938f3a3e82 并导入 7 个文档"
+  },
+  {
+    "task_id": 1764756171318,
+    "task_name": "b",
+    "start_time": "2025-12-03 18:02:53",
+    "end_time": "2025-12-03 18:03:29",
+    "count": 30,
+    "status": "success",
+    "message": "抓取 30 条，输出：data\\sichuan_news.csv；已创建知识库 56bd3f2e-125e-4eaf-b99d-2fee587692a7 并导入 7 个文档"
+  },
+  {
+    "task_id": 1764812311053,
+    "task_name": "task1",
+    "start_time": "2025-12-04 09:38:43",
+    "end_time": "2025-12-04 09:39:26",
+    "count": 30,
+    "status": "success",
+    "message": "抓取 30 条，输出：data\\sichuan_news.csv；已创建知识库 2882cbd0-b8a6-4849-b9a2-2d4e6f4bdc82 并导入 7 个文档"
+  },
+  {
+    "task_id": 1764813025547,
+    "task_name": "task2",
+    "start_time": "2025-12-04 09:50:30",
+    "end_time": "2025-12-04 09:51:59",
+    "count": 60,
+    "status": "success",
+    "message": "抓取 60 条，输出：data\\sichuan_news.csv；已创建知识库 0b6b266f-cfe0-46b1-973d-71c67021c000 并导入 12 个文档"
+  },
+  {
+    "task_id": 1764755150780,
+    "task_name": "茄子",
+    "start_time": "2025-12-04 10:06:23",
+    "end_time": "2025-12-04 10:06:41",
+    "count": 0,
+    "status": "success",
+    "message": "抓取 0 条，输出：data\\sichuan_news7.csv；无可导入内容，已跳过。"
+  },
+  {
+    "task_id": 1764814012943,
+    "task_name": "task2",
+    "start_time": "2025-12-04 10:06:55",
+    "end_time": "2025-12-04 10:10:39",
+    "count": 28,
+    "status": "success",
+    "message": "抓取 28 条，输出：data\\sichuan_news.csv；已创建知识库 befc4cd6-abe7-4944-92ec-3dd3e53854eb 并导入 7 个文档"
+  },
+  {
+    "task_id": 1764815526243,
+    "task_name": "4_1",
+    "start_time": "2025-12-04 10:32:08",
+    "end_time": "2025-12-04 10:33:51",
+    "count": 29,
+    "status": "success",
+    "message": "抓取 29 条，输出：data\\sichuan_news.csv；已创建知识库 30960a78-de0b-421d-aa85-0bb86982e9d1 并导入 6 个文档"
+  },
+  {
+    "task_id": 1764816747071,
+    "task_name": "ui",
+    "start_time": "2025-12-04 10:52:30",
+    "end_time": "2025-12-04 10:53:51",
+    "count": 30,
+    "status": "success",
+    "message": "抓取 30 条，输出：data\\sichuan_news.csv；已创建知识库 d2cb268d-f909-4032-aba1-9fd32773c526，文档 9b1d8e69-b41e-4ca7-afb6-17c581b068e4，成功导入 0 个文档块，失败 30 个"
+  },
+  {
+    "task_id": 1764817080976,
+    "task_name": "uiu",
+    "start_time": "2025-12-04 10:58:02",
+    "end_time": "2025-12-04 11:00:04",
+    "count": 29,
+    "status": "success",
+    "message": "抓取 29 条，输出：data\\sichuan_news.csv；已创建知识库 bddec290-50a7-454a-b927-23fced706a3f，成功导入 29 个文档"
+  },
+  {
+    "task_id": 1764817765775,
+    "task_name": "uiuq",
+    "start_time": "2025-12-04 11:09:27",
+    "end_time": "2025-12-04 11:10:58",
+    "count": 30,
+    "status": "success",
+    "message": "抓取 30 条，输出：data\\sichuan_news.csv；已创建知识库 8745460c-2b0c-4920-bab8-bfcb99a47504，文档 496e7c17-a553-4a8e-9255-02c919420377，成功导入 0 个文档块，失败 30 个"
+  },
+  {
+    "task_id": 1764829461288,
+    "task_name": "up",
+    "start_time": "2025-12-04 14:24:24",
+    "end_time": "2025-12-04 14:26:50",
+    "count": 30,
+    "status": "success",
+    "message": "抓取 30 条，输出：data\\sichuan_news.csv；已创建知识库 03627754-ffb3-4604-857d-db077114564a，文档 81e9e5c3-153d-4770-b913-1abb5bcecb36，成功导入 0 个文档块，失败 30 个"
+  },
+  {
+    "task_id": 1764829461288,
+    "task_name": "up",
+    "start_time": "2025-12-04 14:37:12",
+    "end_time": "2025-12-04 14:39:06",
+    "count": 29,
+    "status": "success",
+    "message": "抓取 29 条，输出：data\\sichuan_news.csv；已创建知识库 c91a15c2-2159-4ce7-8a72-aa6985a1bd42，文档 abb3d375-e856-41b8-a5b3-193807ea50c8，成功导入 29 个文档块"
+  },
+  {
+    "task_id": 1764831065646,
+    "task_name": "2",
+    "start_time": "2025-12-04 14:51:08",
+    "end_time": "2025-12-04 14:53:00",
+    "count": 30,
+    "status": "success",
+    "message": "抓取 30 条，输出：data\\sichuan_news1.csv；已创建知识库 c7b9c3e5-c38d-4b61-81b7-b0d6c0981630，文档 6ae2ad5e-e480-4075-b73c-df61042a384f，成功导入 30 个文档块"
+  },
+  {
+    "task_id": 1764838472414,
+    "task_name": "重庆市人民政府规章库",
+    "start_time": "2025-12-04 16:54:43",
+    "end_time": "2025-12-04 16:54:43",
+    "count": 0,
+    "status": "success",
+    "message": "抓取 0 条，输出：data\\sichuan_news32.csv；无可导入内容，已跳过。"
+  },
+  {
+    "task_id": 1764831065646,
+    "task_name": "重庆政府网",
+    "start_time": "2025-12-04 17:00:42",
+    "end_time": "2025-12-04 17:00:43",
+    "count": 0,
+    "status": "success",
+    "message": "抓取 0 条，输出：data\\sichuan_news1.csv；无可导入内容，已跳过。"
+  },
+  {
+    "task_id": 1764829461288,
+    "task_name": "up",
+    "start_time": "2025-12-04 17:01:41",
+    "end_time": "2025-12-04 17:03:27",
+    "count": 30,
+    "status": "success",
+    "message": "抓取 30 条，输出：data\\sichuan_news.csv；已创建知识库 2e8e8fe0-4d8a-425f-bfc7-104f7d3c005e，文档 4eb443d2-6f94-405c-a452-86e2faa2bcd7，成功导入 30 个文档块"
+  },
+  {
+    "task_id": 1764839119203,
+    "task_name": "重庆政府网",
+    "start_time": "2025-12-04 17:05:26",
+    "end_time": "2025-12-04 17:05:41",
+    "count": 0,
+    "status": "success",
+    "message": "抓取 0 条，输出：data\\sichuan_news.csv；无可导入内容，已跳过。"
+  },
+  {
+    "task_id": 1764840531988,
+    "task_name": "重庆政府网",
+    "start_time": "2025-12-04 17:28:54",
+    "end_time": "2025-12-04 17:28:55",
+    "count": 0,
+    "status": "success",
+    "message": "抓取 0 条，输出：data\\sichuan_news12.csv；无可导入内容，已跳过。"
+  },
+  {
+    "task_id": 1764840610791,
+    "task_name": "重庆政府网",
+    "start_time": "2025-12-04 17:30:14",
+    "end_time": "2025-12-04 17:30:14",
+    "count": 0,
+    "status": "success",
+    "message": "抓取 0 条，输出：data\\sichuan_news11.csv；无可导入内容，已跳过。"
+  },
+  {
+    "task_id": 1764840681203,
+    "task_name": "重庆政府网",
+    "start_time": "2025-12-04 17:31:23",
+    "end_time": "2025-12-04 17:31:23",
+    "count": 0,
+    "status": "success",
+    "message": "抓取 0 条，输出：data\\sichuan_news.csv；无可导入内容，已跳过。"
+  },
+  {
+    "task_id": 1764840901750,
+    "task_name": "重庆政府网",
+    "start_time": "2025-12-04 17:35:33",
+    "end_time": "2025-12-04 17:35:34",
+    "count": 0,
+    "status": "success",
+    "message": "抓取 0 条，输出：data\\sichuan_news12.csv；无可导入内容，已跳过。"
+  },
+  {
+    "task_id": 1764841054414,
+    "task_name": "qs",
+    "start_time": "2025-12-04 17:37:35",
+    "end_time": "2025-12-04 17:37:36",
+    "count": 0,
+    "status": "success",
+    "message": "抓取 0 条，输出：data\\sichuan_news12.csv；无可导入内容，已跳过。"
+  },
+  {
+    "task_id": 1764896686301,
+    "task_name": "大部分新闻",
+    "start_time": "2025-12-05 09:04:49",
+    "end_time": "2025-12-05 09:18:23",
+    "count": 0,
+    "status": "failed",
+    "message": "'str' object has no attribute 'strftime'"
+  },
+  {
+    "task_id": 1764917975200,
+    "task_name": "未命名任务",
+    "start_time": "2025-12-05 14:59:40",
+    "end_time": "2025-12-05 15:01:16",
+    "count": 0,
+    "status": "failed",
+    "message": "'str' object has no attribute 'strftime'"
+  },
+  {
+    "task_id": 1764918515627,
+    "task_name": "up",
+    "start_time": "2025-12-05 15:08:37",
+    "end_time": "2025-12-05 15:10:53",
+    "count": 30,
+    "status": "success",
+    "message": "抓取 30 条，输出：data\\sichuan_news.csv；已创建知识库 81b05337-e24b-4168-a20e-829c451802ea，文档 2142d661-698e-4c35-91d4-3cdb7a7c3c2b，成功导入 30 个文档块"
+  },
+  {
+    "task_id": 1764918910405,
+    "task_name": "cq",
+    "start_time": "2025-12-05 15:15:13",
+    "end_time": "2025-12-05 15:15:38",
+    "count": 0,
+    "status": "success",
+    "message": "抓取 0 条，输出：data\\sichuan_news22.csv；无可导入内容，已跳过。"
+  },
+  {
+    "task_id": 1764918981055,
+    "task_name": "四川省政府网 - 政务要闻",
+    "start_time": "2025-12-05 15:16:31",
+    "end_time": "2025-12-05 15:16:34",
+    "count": 0,
+    "status": "success",
+    "message": "抓取 0 条，输出：data\\sichuan_news.csv；无可导入内容，已跳过。"
+  },
+  {
+    "task_id": 1764919648363,
+    "task_name": "new111",
+    "start_time": "2025-12-05 15:27:33",
+    "end_time": "2025-12-05 15:30:35",
+    "count": 28,
+    "status": "success",
+    "message": "抓取 28 条，输出：data\\sichuan_news11.csv；导入知识库失败：cannot access local variable 'dataset_name' where it is not associated with a value"
+  },
+  {
+    "task_id": 1764919989810,
+    "task_name": "new111",
+    "start_time": "2025-12-05 15:33:16",
+    "end_time": "2025-12-05 15:36:08",
+    "count": 27,
+    "status": "success",
+    "message": "抓取 27 条，输出：data\\sichuan_news.csv；导入知识库失败：cannot access local variable 'dataset_name' where it is not associated with a value"
+  },
+  {
+    "task_id": 1764920481828,
+    "task_name": "new111",
+    "start_time": "2025-12-05 15:41:29",
+    "end_time": "2025-12-05 15:43:17",
+    "count": 30,
+    "status": "success",
+    "message": "抓取 30 条，输出：data\\sichuan_news.csv；已创建知识库 8e7cd991-bb93-4f53-a52c-e83594bddef6，文档 1aac5c04-2eac-4cc4-993a-2ea50edd77d8，成功导入 30 个文档块"
+  },
+  {
+    "task_id": 1764939025781,
+    "task_name": "jx",
+    "start_time": "2025-12-05 20:50:28",
+    "end_time": "2025-12-05 20:51:30",
+    "count": 20,
+    "status": "success",
+    "message": "抓取 20 条，输出：data\\sichuan_news1223.csv；已创建知识库 433c37a3-79fc-4e15-af90-45d3be45911a，文档 a7c21936-6a48-45c6-b489-7ca4e588a0ea，成功导入 17 个文档块，失败 3 个"
+  },
+  {
+    "task_id": 1764939162291,
+    "task_name": "test",
+    "start_time": "2025-12-05 20:52:49",
+    "end_time": "2025-12-05 20:54:41",
+    "count": 40,
+    "status": "success",
+    "message": "抓取 40 条，输出：data\\sichuan_news.csv；已创建知识库 8e7cd991-bb93-4f53-a52c-e83594bddef6，文档 3b1ea0a0-5a29-4e61-a4d9-d10cc829dce3，成功导入 40 个文档块"
+  },
+  {
+    "task_id": 1764939162291,
+    "task_name": "test",
+    "start_time": "2025-12-05 20:56:43",
+    "end_time": "2025-12-05 20:59:17",
+    "count": 60,
+    "status": "success",
+    "message": "抓取 60 条，输出：data\\sichuan_news.csv；已创建知识库 8e7cd991-bb93-4f53-a52c-e83594bddef6，文档 877f1fe2-9ff5-4cdf-8384-bee83f585683，成功导入 60 个文档块"
+  },
+  {
+    "task_id": 1764939162291,
+    "task_name": "test",
+    "start_time": "2025-12-06 13:48:08",
+    "end_time": "2025-12-06 13:50:56",
+    "count": 60,
+    "status": "success",
+    "message": "抓取 60 条，输出：data\\sichuan_news.csv；已创建知识库 8e7cd991-bb93-4f53-a52c-e83594bddef6，文档 1a787cfc-b4ed-44d9-888f-a99ca3e3d2b0，成功导入 60 个文档块"
+  },
+  {
+    "task_id": 1765015221998,
+    "task_name": "四川政府网",
+    "start_time": "2025-12-06 18:00:31",
+    "end_time": "2025-12-06 18:03:07",
+    "count": 60,
+    "status": "success",
+    "message": "抓取 60 条，输出：data\\sichuan_news.csv；已创建知识库 8e7cd991-bb93-4f53-a52c-e83594bddef6，文档 ef90da16-91db-4557-97d1-31ad8b50b0f2，成功导入 60 个文档块"
+  }
+]

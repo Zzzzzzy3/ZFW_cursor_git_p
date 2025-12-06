@@ -1,0 +1,337 @@
+<!doctype html>
+<html lang="zh-CN">
+
+<head>
+  <meta charset="utf-8" />
+  <title>数据智能分析平台 - {% block title %}首页{% endblock %}</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <style>
+    :root {
+      --primary-blue: #0066CC;
+      --secondary-blue: #0050A0;
+      /* Darker shade for hover */
+      --light-blue: #EDF4FA;
+      --sidebar-bg: #FFFFFF;
+      --white: #FFFFFF;
+      --text-dark: #333333;
+      --text-gray: #666666;
+      --border-color: #E5E7EB;
+      --border-radius: 12px;
+      --shadow: 0 4px 20px rgba(0, 0, 0, 0.05);
+      --sidebar-width: 260px;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "PingFang SC", "Microsoft YaHei", "Segoe UI", sans-serif;
+      background: var(--light-blue);
+      color: var(--text-dark);
+      display: flex;
+      flex-direction: column;
+      min-height: 100vh;
+    }
+
+    a {
+      text-decoration: none;
+      color: inherit;
+    }
+
+    /* Header Styles */
+    .header {
+      background: var(--white);
+      height: 64px;
+      border-bottom: 1px solid var(--border-color);
+      padding: 0 32px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      box-shadow: 0 1px 2px rgba(0, 0, 0, 0.02);
+      z-index: 10;
+      position: sticky;
+      top: 0;
+    }
+
+    .header-left {
+      font-size: 20px;
+      font-weight: 700;
+      color: var(--primary-blue);
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .header-right {
+      display: flex;
+      align-items: center;
+      gap: 20px;
+    }
+
+    .header-icon {
+      width: 20px;
+      height: 20px;
+      cursor: pointer;
+      color: var(--text-gray);
+      transition: color 0.2s;
+    }
+
+    .header-icon:hover {
+      color: var(--primary-blue);
+    }
+
+    .header-user {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      cursor: pointer;
+      padding: 6px 12px;
+      border-radius: 20px;
+      transition: background 0.2s;
+    }
+
+    .header-user:hover {
+      background: #F3F4F6;
+    }
+
+    .header-user-avatar {
+      width: 32px;
+      height: 32px;
+      border-radius: 50%;
+      background: linear-gradient(135deg, var(--primary-blue), var(--secondary-blue));
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: #fff;
+      font-size: 14px;
+      font-weight: 600;
+    }
+
+    /* Main Layout */
+    .container {
+      display: flex;
+      flex: 1;
+      height: calc(100vh - 64px);
+      /* Full height minus header */
+      overflow: hidden;
+    }
+
+    /* Sidebar Styles */
+    .sidebar {
+      width: var(--sidebar-width);
+      background: var(--sidebar-bg);
+      border-right: 1px solid var(--border-color);
+      padding: 24px 16px;
+      overflow-y: auto;
+      display: flex;
+      flex-direction: column;
+      gap: 24px;
+    }
+
+    .sidebar-section-title {
+      font-size: 12px;
+      color: var(--text-gray);
+      margin-bottom: 12px;
+      padding: 0 12px;
+      font-weight: 600;
+      opacity: 0.8;
+    }
+
+    .sidebar-item {
+      display: flex;
+      align-items: center;
+      padding: 12px 16px;
+      color: var(--text-dark);
+      border-radius: 10px;
+      margin-bottom: 4px;
+      font-size: 14px;
+      font-weight: 500;
+      transition: all 0.2s ease;
+    }
+
+    .sidebar-item:hover {
+      background: var(--light-blue);
+      color: var(--primary-blue);
+      transform: translateX(4px);
+    }
+
+    .sidebar-item.active {
+      background: linear-gradient(90deg, #E6F0FF, transparent);
+      border-left: 3px solid var(--primary-blue);
+      color: var(--primary-blue);
+      font-weight: 600;
+      border-radius: 4px 10px 10px 4px;
+      /* Adjust radius for left border */
+    }
+
+    /* Content Area */
+    .content {
+      flex: 1;
+      padding: 32px 40px;
+      overflow-y: auto;
+      background: var(--light-blue);
+      /* Ensure background is light blue */
+    }
+
+    .page-header {
+      margin-bottom: 32px;
+    }
+
+    .page-header h2 {
+      font-size: 28px;
+      font-weight: 700;
+      color: var(--text-dark);
+      margin-bottom: 8px;
+      letter-spacing: -0.5px;
+    }
+
+    .page-header p {
+      color: var(--text-gray);
+      font-size: 15px;
+    }
+
+    /* Global Card Style */
+    .card {
+      background: var(--white);
+      border-radius: var(--border-radius);
+      box-shadow: var(--shadow);
+      padding: 24px;
+      border: 1px solid rgba(0, 0, 0, 0.03);
+    }
+
+    /* Global Button Styles */
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      padding: 10px 20px;
+      border-radius: 8px;
+      font-size: 14px;
+      font-weight: 500;
+      cursor: pointer;
+      transition: all 0.2s;
+      border: none;
+      outline: none;
+    }
+
+    .btn-primary {
+      background: var(--primary-blue);
+      color: white;
+    }
+
+    .btn-primary:hover {
+      background: var(--secondary-blue);
+      transform: translateY(-1px);
+      box-shadow: 0 4px 12px rgba(0, 102, 204, 0.2);
+    }
+
+    .btn-ghost {
+      background: transparent;
+      color: var(--text-gray);
+      border: 1px solid var(--border-color);
+    }
+
+    .btn-ghost:hover {
+      border-color: var(--primary-blue);
+      color: var(--primary-blue);
+      background: white;
+    }
+
+    .btn-sm {
+      padding: 6px 12px;
+      font-size: 12px;
+    }
+  </style>
+  {% block extra_css %}{% endblock %}
+</head>
+
+<body>
+  <div class="header">
+    <div class="header-left">
+      <svg width="24" height="24" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+        <path d="M12 2L2 7L12 12L22 7L12 2Z" stroke="currentColor" stroke-width="2" stroke-linecap="round"
+          stroke-linejoin="round" />
+        <path d="M2 17L12 22L22 17" stroke="currentColor" stroke-width="2" stroke-linecap="round"
+          stroke-linejoin="round" />
+        <path d="M2 12L12 17L22 12" stroke="currentColor" stroke-width="2" stroke-linecap="round"
+          stroke-linejoin="round" />
+      </svg>
+      <span>数据智能分析平台</span>
+    </div>
+    <div class="header-right">
+      <svg class="header-icon" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+          d="M15 17h5l-1.405-1.405A2.032 2.032 0 0118 14.158V11a6.002 6.002 0 00-4-5.659V5a2 2 0 10-4 0v.341C7.67 6.165 6 8.388 6 11v3.159c0 .538-.214 1.055-.595 1.436L4 17h5m6 0v1a3 3 0 11-6 0v-1m6 0H9" />
+      </svg>
+      <div class="header-user">
+        {% if current_user.is_authenticated %}
+        <a href="{{ url_for('profile') }}"
+          style="display: flex; align-items: center; gap: 10px; text-decoration: none; color: inherit;">
+          <div class="header-user-avatar">{{ current_user.username[0] | upper }}</div>
+          <span style="font-size: 14px; font-weight: 500;">{{ current_user.username }}</span>
+        </a>
+        {% else %}
+        <a href="{{ url_for('login') }}"
+          style="font-size: 14px; font-weight: 500; color: var(--primary-blue); text-decoration: none;">登录 / 注册</a>
+        {% endif %}
+      </div>
+    </div>
+  </div>
+  <div class="container">
+    <div class="sidebar">
+      <div class="sidebar-section">
+        <div class="sidebar-section-title">基础 · 数据生产流水线</div>
+        <a href="/" class="sidebar-item {% if request.path == '/' %}active{% endif %}">
+          <span>流水线概览</span>
+        </a>
+        <a href="/task" class="sidebar-item {% if request.path.startswith('/task') %}active{% endif %}">
+          <span>自动化爬虫</span>
+        </a>
+      </div>
+      <div class="sidebar-section">
+        <div class="sidebar-section-title">政策报告生成</div>
+        <a href="/report-gen" class="sidebar-item {% if request.path == '/report-gen' %}active{% endif %}">
+          <span>报告生成</span>
+        </a>
+      </div>
+      <div class="sidebar-section">
+        <div class="sidebar-section-title">扩展 · 数据生产流水线</div>
+        <a href="/public-interpretation" class="sidebar-item {% if request.path.startswith('/public-interpretation') %}active{% endif %}">
+          <span>向群众解读</span>
+        </a>
+        <a href="/domain-policies" class="sidebar-item {% if request.path == '/domain-policies' %}active{% endif %}">
+          <span>领域政策解读</span>
+        </a>
+        <a href="/dashboard/regional"
+          class="sidebar-item {% if request.path == '/dashboard/regional' %}active{% endif %}">
+          <span>各地政企舆情</span>
+        </a>
+        <a href="/public-focus" class="sidebar-item {% if request.path == '/public-focus' %}active{% endif %}">
+          <span>群众焦点</span>
+        </a>
+        <a href="/policy-interpretation"
+          class="sidebar-item {% if request.path == '/policy-interpretation' %}active{% endif %}">
+          <span>今日政策解读</span>
+        </a>
+      </div>
+      <div class="sidebar-section">
+        <div class="sidebar-section-title">成果管理</div>
+        <a href="/dataset" class="sidebar-item {% if request.path.startswith('/dataset') %}active{% endif %}">
+          <span>知识库管理</span>
+        </a>
+        <a href="/reports" class="sidebar-item {% if request.path == '/reports' %}active{% endif %}">
+          <span>报告管理</span>
+        </a>
+      </div>
+    </div>
+    <div class="content">
+      {% block content %}{% endblock %}
+    </div>
+  </div>
+  {% block extra_js %}{% endblock %}
+</body>
+
+</html>

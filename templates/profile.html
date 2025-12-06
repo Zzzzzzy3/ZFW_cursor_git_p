@@ -1,0 +1,236 @@
+{% extends "base.html" %}
+
+{% block title %}个人中心{% endblock %}
+
+{% block content %}
+<div class="page-header">
+    <h2>个人中心</h2>
+    <p>管理您的账号信息</p>
+</div>
+
+<div style="display: flex; gap: 24px; align-items: flex-start;">
+    <!-- 左侧：当前用户信息 -->
+    <div class="card" style="flex: 0 0 400px;">
+        <div class="card-header">
+            <h3>我的信息</h3>
+        </div>
+
+        <div style="padding: 20px 0;">
+            <div style="display: flex; align-items: center; margin-bottom: 24px;">
+                <div
+                    style="width: 80px; height: 80px; border-radius: 50%; background: linear-gradient(135deg, var(--primary-blue), var(--secondary-blue)); display: flex; align-items: center; justify-content: center; color: white; font-size: 32px; font-weight: 600; margin-right: 24px;">
+                    {{ user.username[0] | upper }}
+                </div>
+                <div>
+                    <h4 style="font-size: 20px; margin-bottom: 4px;">{{ user.username }}</h4>
+                    <p style="color: var(--text-gray); font-size: 14px;">注册时间：{{ user.created_at | int | default(0) |
+                        timestamp_to_date }}</p>
+                </div>
+            </div>
+
+            <div class="field-row">
+                <div class="field">
+                    <label style="display: block; margin-bottom: 8px; font-size: 14px; color: var(--text-gray);">用户
+                        ID</label>
+                    <div style="padding: 12px; background: #F9FAFB; border-radius: 8px; font-family: monospace;">{{ user.id
+                        }}</div>
+                </div>
+            </div>
+
+            <div style="margin-top: 32px; padding-top: 24px; border-top: 1px solid var(--border-color);">
+                <a href="{{ url_for('logout') }}" class="btn btn-ghost"
+                    style="color: #DC2626; border-color: #FECACA;">退出登录</a>
+            </div>
+        </div>
+    </div>
+
+    <!-- 右侧：所有用户管理 -->
+    <div class="card" style="flex: 1;">
+        <div class="card-header" style="display: flex; justify-content: space-between; align-items: center;">
+            <h3>用户管理</h3>
+            <button onclick="refreshUserList()" class="btn btn-sm btn-ghost" style="font-size: 12px;">
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" style="margin-right: 4px;">
+                    <path d="M21.5 2v6h-6M2.5 22v-6h6M2 11.5a10 10 0 0118.8-4.3M22 12.5a10 10 0 01-18.8 4.2"/>
+                </svg>
+                刷新
+            </button>
+        </div>
+
+        <div style="padding: 20px 0;">
+            <div id="user-list-container">
+                {% if all_users %}
+                <div style="display: grid; gap: 12px;">
+                    {% for u in all_users %}
+                    <div class="user-item" data-user-id="{{ u.id }}" style="display: flex; align-items: center; justify-content: space-between; padding: 16px; background: #F9FAFB; border-radius: 8px; border: 1px solid var(--border-color);">
+                        <div style="display: flex; align-items: center; gap: 16px; flex: 1;">
+                            <div
+                                style="width: 48px; height: 48px; border-radius: 50%; background: linear-gradient(135deg, var(--primary-blue), var(--secondary-blue)); display: flex; align-items: center; justify-content: center; color: white; font-size: 18px; font-weight: 600;">
+                                {{ u.username[0] | upper }}
+                            </div>
+                            <div style="flex: 1;">
+                                <div style="font-size: 16px; font-weight: 600; margin-bottom: 4px;">{{ u.username }}</div>
+                                <div style="font-size: 12px; color: var(--text-gray);">
+                                    ID: <span style="font-family: monospace;">{{ u.id }}</span>
+                                </div>
+                                <div style="font-size: 12px; color: var(--text-gray); margin-top: 4px;">
+                                    注册时间：{{ u.created_at | int | default(0) | timestamp_to_date }}
+                                </div>
+                            </div>
+                        </div>
+                        <div>
+                            {% if u.id == user.id %}
+                            <span style="padding: 6px 12px; background: #E6F0FF; color: var(--primary-blue); border-radius: 6px; font-size: 12px; font-weight: 500;">当前用户</span>
+                            {% else %}
+                            <button onclick="deleteUser('{{ u.id }}', '{{ u.username }}')" 
+                                class="btn btn-sm btn-delete" 
+                                style="padding: 6px 16px;">
+                                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" style="margin-right: 4px; vertical-align: middle;">
+                                    <path d="M3 6h18M19 6v14a2 2 0 01-2 2H7a2 2 0 01-2-2V6m3 0V4a2 2 0 012-2h4a2 2 0 012 2v2"/>
+                                </svg>
+                                删除
+                            </button>
+                            {% endif %}
+                        </div>
+                    </div>
+                    {% endfor %}
+                </div>
+                {% else %}
+                <div style="text-align: center; padding: 40px; color: var(--text-gray);">
+                    <p>暂无其他用户</p>
+                </div>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_css %}
+<style>
+    .user-item {
+        transition: all 0.2s ease;
+    }
+    
+    .user-item:hover {
+        background: #F3F4F6 !important;
+        border-color: var(--primary-blue) !important;
+        transform: translateY(-1px);
+        box-shadow: 0 2px 8px rgba(0, 0, 0, 0.05);
+    }
+    
+    .btn-delete {
+        background: #FEE2E2 !important;
+        color: #DC2626 !important;
+        border: 1px solid #FECACA !important;
+        transition: all 0.2s ease;
+    }
+    
+    .btn-delete:hover {
+        background: #FECACA !important;
+        border-color: #FCA5A5 !important;
+        transform: translateY(-1px);
+        box-shadow: 0 2px 4px rgba(220, 38, 38, 0.2);
+    }
+    
+    @media (max-width: 1024px) {
+        .page-header + div {
+            flex-direction: column;
+        }
+        
+        .page-header + div > .card:first-child {
+            flex: 1 1 100%;
+            max-width: 100%;
+        }
+    }
+</style>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+    function refreshUserList() {
+        const btn = event.target.closest('button');
+        const originalText = btn.innerHTML;
+        btn.disabled = true;
+        btn.innerHTML = '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" style="margin-right: 4px; animation: spin 1s linear infinite;"><path d="M21.5 2v6h-6M2.5 22v-6h6M2 11.5a10 10 0 0118.8-4.3M22 12.5a10 10 0 01-18.8 4.2"/></svg>刷新中...';
+        
+        fetch('/api/users')
+            .then(response => response.json())
+            .then(data => {
+                if (data.success) {
+                    location.reload();
+                } else {
+                    alert('刷新失败：' + (data.error || '未知错误'));
+                    btn.disabled = false;
+                    btn.innerHTML = originalText;
+                }
+            })
+            .catch(error => {
+                console.error('刷新用户列表失败:', error);
+                alert('刷新失败，请稍后重试');
+                btn.disabled = false;
+                btn.innerHTML = originalText;
+            });
+    }
+
+    function deleteUser(userId, username) {
+        if (!confirm(`确定要删除用户 "${username}" 吗？\n\n此操作不可恢复！`)) {
+            return;
+        }
+
+        const btn = event.target.closest('button');
+        const originalText = btn.innerHTML;
+        btn.disabled = true;
+        btn.innerHTML = '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" style="margin-right: 4px; vertical-align: middle; animation: spin 1s linear infinite;"><path d="M3 6h18M19 6v14a2 2 0 01-2 2H7a2 2 0 01-2-2V6m3 0V4a2 2 0 012-2h4a2 2 0 012 2v2"/></svg>删除中...';
+
+        fetch(`/api/users/${userId}`, {
+            method: 'DELETE',
+            headers: {
+                'Content-Type': 'application/json',
+                'X-Requested-With': 'XMLHttpRequest'
+            }
+        })
+        .then(response => response.json())
+        .then(data => {
+            if (data.success) {
+                // 移除对应的用户项
+                const userItem = document.querySelector(`.user-item[data-user-id="${userId}"]`);
+                if (userItem) {
+                    userItem.style.transition = 'opacity 0.3s, transform 0.3s';
+                    userItem.style.opacity = '0';
+                    userItem.style.transform = 'translateX(20px)';
+                    setTimeout(() => {
+                        userItem.remove();
+                        // 如果列表为空，显示提示
+                        const container = document.getElementById('user-list-container');
+                        if (container.querySelectorAll('.user-item').length === 0) {
+                            container.innerHTML = '<div style="text-align: center; padding: 40px; color: var(--text-gray);"><p>暂无其他用户</p></div>';
+                        }
+                    }, 300);
+                } else {
+                    location.reload();
+                }
+            } else {
+                alert('删除失败：' + (data.error || '未知错误'));
+                btn.disabled = false;
+                btn.innerHTML = originalText;
+            }
+        })
+        .catch(error => {
+            console.error('删除用户失败:', error);
+            alert('删除失败，请稍后重试');
+            btn.disabled = false;
+            btn.innerHTML = originalText;
+        });
+    }
+    
+    // 添加旋转动画
+    const style = document.createElement('style');
+    style.textContent = `
+        @keyframes spin {
+            from { transform: rotate(0deg); }
+            to { transform: rotate(360deg); }
+        }
+    `;
+    document.head.appendChild(style);
+</script>
+{% endblock %}

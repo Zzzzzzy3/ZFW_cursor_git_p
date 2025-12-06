@@ -1,0 +1,623 @@
+{% extends "base.html" %}
+
+{% block title %}向群众解读{% endblock %}
+
+{% block extra_css %}
+<style>
+  .interpretation-container {
+    max-width: 1200px;
+    margin: 0 auto;
+  }
+
+  .card {
+    background: var(--white);
+    border-radius: var(--border-radius);
+    box-shadow: var(--shadow);
+    padding: 28px;
+    margin-bottom: 24px;
+    border: 1px solid rgba(0, 0, 0, 0.03);
+  }
+
+  .card-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 24px;
+    padding-bottom: 16px;
+    border-bottom: 2px solid #f0f0f0;
+  }
+
+  .card-header h3 {
+    margin: 0;
+    font-size: 20px;
+    font-weight: 600;
+    color: var(--text-dark);
+  }
+
+  .upload-area {
+    border: 2px dashed var(--border-color);
+    border-radius: 12px;
+    padding: 40px;
+    text-align: center;
+    background: #FAFBFC;
+    transition: all 0.3s;
+    cursor: pointer;
+    position: relative;
+  }
+
+  .upload-area:hover {
+    border-color: var(--primary-blue);
+    background: #F0F7FF;
+  }
+
+  .upload-area.dragover {
+    border-color: var(--primary-blue);
+    background: #E6F2FF;
+  }
+
+  .upload-icon {
+    font-size: 48px;
+    color: var(--primary-blue);
+    margin-bottom: 16px;
+  }
+
+  .upload-text {
+    font-size: 16px;
+    color: var(--text-dark);
+    margin-bottom: 8px;
+  }
+
+  .upload-hint {
+    font-size: 13px;
+    color: var(--text-gray);
+  }
+
+  #fileInput {
+    display: none;
+  }
+
+  .file-list {
+    margin-top: 20px;
+  }
+
+  .file-item {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 12px 16px;
+    background: #F8FAFC;
+    border-radius: 8px;
+    margin-bottom: 8px;
+    border: 1px solid var(--border-color);
+  }
+
+  .file-info {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    flex: 1;
+  }
+
+  .file-icon {
+    font-size: 20px;
+    color: var(--primary-blue);
+  }
+
+  .file-details {
+    flex: 1;
+  }
+
+  .file-name {
+    font-size: 14px;
+    font-weight: 500;
+    color: var(--text-dark);
+    margin-bottom: 4px;
+  }
+
+  .file-size {
+    font-size: 12px;
+    color: var(--text-gray);
+  }
+
+  .file-remove {
+    background: none;
+    border: none;
+    color: #EF4444;
+    cursor: pointer;
+    font-size: 18px;
+    padding: 4px 8px;
+    border-radius: 4px;
+    transition: background 0.2s;
+  }
+
+  .file-remove:hover {
+    background: #FEE2E2;
+  }
+
+  .btn {
+    padding: 12px 24px;
+    border: none;
+    border-radius: 8px;
+    font-size: 14px;
+    font-weight: 500;
+    cursor: pointer;
+    transition: all 0.2s;
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+  }
+
+  .btn-primary {
+    background: var(--primary-blue);
+    color: white;
+  }
+
+  .btn-primary:hover {
+    background: var(--secondary-blue);
+  }
+
+  .btn-primary:disabled {
+    background: #CCCCCC;
+    cursor: not-allowed;
+  }
+
+  .btn-secondary {
+    background: #F3F4F6;
+    color: var(--text-dark);
+  }
+
+  .btn-secondary:hover {
+    background: #E5E7EB;
+  }
+
+  .action-buttons {
+    display: flex;
+    gap: 12px;
+    margin-top: 24px;
+    justify-content: flex-end;
+  }
+
+  .progress-container {
+    margin-top: 24px;
+    display: none;
+  }
+
+  .progress-bar {
+    width: 100%;
+    height: 8px;
+    background: #E5E7EB;
+    border-radius: 4px;
+    overflow: hidden;
+    margin-bottom: 12px;
+  }
+
+  .progress-fill {
+    height: 100%;
+    background: var(--primary-blue);
+    width: 0%;
+    transition: width 0.3s;
+  }
+
+  .progress-text {
+    font-size: 13px;
+    color: var(--text-gray);
+    text-align: center;
+  }
+
+  .result-container {
+    margin-top: 24px;
+    display: none;
+  }
+
+  .result-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 16px;
+  }
+
+  .result-title {
+    font-size: 18px;
+    font-weight: 600;
+    color: var(--text-dark);
+  }
+
+  .result-actions {
+    display: flex;
+    gap: 8px;
+  }
+
+  .result-content {
+    background: #FFFFFF;
+    border: 1px solid var(--border-color);
+    border-radius: 8px;
+    padding: 24px;
+    line-height: 1.8;
+    font-size: 15px;
+    color: var(--text-dark);
+    max-height: 600px;
+    overflow-y: auto;
+    white-space: pre-wrap;
+    word-wrap: break-word;
+  }
+
+  .result-content p {
+    margin-bottom: 16px;
+  }
+
+  .result-content h1,
+  .result-content h2,
+  .result-content h3 {
+    margin-top: 24px;
+    margin-bottom: 12px;
+    color: var(--text-dark);
+  }
+
+  .result-content h1 {
+    font-size: 24px;
+  }
+
+  .result-content h2 {
+    font-size: 20px;
+  }
+
+  .result-content h3 {
+    font-size: 18px;
+  }
+
+  .error-message {
+    background: #FEE2E2;
+    border: 1px solid #FCA5A5;
+    color: #DC2626;
+    padding: 12px 16px;
+    border-radius: 8px;
+    margin-top: 16px;
+    display: none;
+  }
+
+  .success-message {
+    background: #D1FAE5;
+    border: 1px solid #86EFAC;
+    color: #059669;
+    padding: 12px 16px;
+    border-radius: 8px;
+    margin-top: 16px;
+    display: none;
+  }
+
+  .instruction-box {
+    background: #F0F7FF;
+    border-left: 4px solid var(--primary-blue);
+    padding: 16px;
+    border-radius: 8px;
+    margin-bottom: 24px;
+  }
+
+  .instruction-box h4 {
+    margin: 0 0 8px 0;
+    font-size: 14px;
+    font-weight: 600;
+    color: var(--primary-blue);
+  }
+
+  .instruction-box ul {
+    margin: 0;
+    padding-left: 20px;
+    font-size: 13px;
+    color: var(--text-gray);
+  }
+
+  .instruction-box li {
+    margin-bottom: 4px;
+  }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="interpretation-container">
+  <div class="card">
+    <div class="card-header">
+      <h3>向群众解读</h3>
+    </div>
+
+    <div class="instruction-box">
+      <h4>使用说明</h4>
+      <ul>
+        <li>支持上传 .txt 和 .pdf 格式的文件</li>
+        <li>单个文件大小不超过 10MB</li>
+        <li>可同时上传多个文件进行批量处理</li>
+        <li>系统将自动提取文件文本内容并生成通俗易懂的解读</li>
+      </ul>
+    </div>
+
+    <div class="upload-area" id="uploadArea">
+      <div class="upload-icon">📄</div>
+      <div class="upload-text">点击或拖拽文件到此处上传</div>
+      <div class="upload-hint">支持 .txt、.pdf 格式，最大 10MB</div>
+      <input type="file" id="fileInput" multiple accept=".txt,.pdf">
+    </div>
+
+    <div class="file-list" id="fileList"></div>
+
+    <div class="action-buttons">
+      <button class="btn btn-secondary" id="clearBtn" style="display: none;">清空文件</button>
+      <button class="btn btn-primary" id="submitBtn" disabled>开始解读</button>
+    </div>
+
+    <div class="progress-container" id="progressContainer">
+      <div class="progress-bar">
+        <div class="progress-fill" id="progressFill"></div>
+      </div>
+      <div class="progress-text" id="progressText">正在处理文件...</div>
+    </div>
+
+    <div class="error-message" id="errorMessage"></div>
+    <div class="success-message" id="successMessage"></div>
+  </div>
+
+  <div class="card result-container" id="resultContainer">
+    <div class="result-header">
+      <div class="result-title">解读结果</div>
+      <div class="result-actions">
+        <button class="btn btn-secondary" id="copyBtn">复制</button>
+        <button class="btn btn-secondary" id="exportBtn">导出</button>
+      </div>
+    </div>
+    <div class="result-content" id="resultContent"></div>
+  </div>
+</div>
+
+<script>
+  const uploadArea = document.getElementById('uploadArea');
+  const fileInput = document.getElementById('fileInput');
+  const fileList = document.getElementById('fileList');
+  const submitBtn = document.getElementById('submitBtn');
+  const clearBtn = document.getElementById('clearBtn');
+  const progressContainer = document.getElementById('progressContainer');
+  const progressFill = document.getElementById('progressFill');
+  const progressText = document.getElementById('progressText');
+  const resultContainer = document.getElementById('resultContainer');
+  const resultContent = document.getElementById('resultContent');
+  const errorMessage = document.getElementById('errorMessage');
+  const successMessage = document.getElementById('successMessage');
+
+  let selectedFiles = [];
+
+  // 检查是否有自动上传的PDF
+  window.addEventListener('DOMContentLoaded', function() {
+    const autoUploadPDF = sessionStorage.getItem('autoUploadPDF');
+    const autoUploadFileName = sessionStorage.getItem('autoUploadFileName');
+    
+    if (autoUploadPDF && autoUploadFileName) {
+      // 清除sessionStorage
+      sessionStorage.removeItem('autoUploadPDF');
+      sessionStorage.removeItem('autoUploadFileName');
+      
+      // 将base64转换为File对象
+      fetch(autoUploadPDF)
+        .then(res => res.blob())
+        .then(blob => {
+          const file = new File([blob], autoUploadFileName, { type: 'application/pdf' });
+          selectedFiles.push(file);
+          updateFileList();
+          updateButtons();
+          
+          // 显示提示
+          showSuccess('已自动导入PDF报告，点击"开始解读"按钮进行AI解读');
+          
+          // 自动滚动到文件列表
+          fileList.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+        })
+        .catch(err => {
+          console.error('导入PDF失败:', err);
+          showError('自动导入PDF失败，请手动上传');
+        });
+    }
+  });
+
+  // 文件选择
+  uploadArea.addEventListener('click', () => fileInput.click());
+  fileInput.addEventListener('change', handleFileSelect);
+
+  // 拖拽上传
+  uploadArea.addEventListener('dragover', (e) => {
+    e.preventDefault();
+    uploadArea.classList.add('dragover');
+  });
+
+  uploadArea.addEventListener('dragleave', () => {
+    uploadArea.classList.remove('dragover');
+  });
+
+  uploadArea.addEventListener('drop', (e) => {
+    e.preventDefault();
+    uploadArea.classList.remove('dragover');
+    const files = Array.from(e.dataTransfer.files);
+    handleFiles(files);
+  });
+
+  function handleFileSelect(e) {
+    const files = Array.from(e.target.files);
+    handleFiles(files);
+  }
+
+  function handleFiles(files) {
+    const allowedTypes = ['.txt', '.pdf'];
+    const maxSize = 10 * 1024 * 1024; // 10MB
+
+    files.forEach(file => {
+      const fileName = file.name.toLowerCase();
+      const fileExt = fileName.substring(fileName.lastIndexOf('.'));
+      
+      if (!allowedTypes.includes(fileExt)) {
+        showError(`文件 ${file.name} 格式不支持，仅支持 .txt、.pdf 格式`);
+        return;
+      }
+
+      if (file.size > maxSize) {
+        showError(`文件 ${file.name} 超过 10MB 大小限制`);
+        return;
+      }
+
+      if (!selectedFiles.find(f => f.name === file.name && f.size === file.size)) {
+        selectedFiles.push(file);
+      }
+    });
+
+    updateFileList();
+    updateButtons();
+  }
+
+  function updateFileList() {
+    fileList.innerHTML = '';
+    selectedFiles.forEach((file, index) => {
+      const fileItem = document.createElement('div');
+      fileItem.className = 'file-item';
+      fileItem.innerHTML = `
+        <div class="file-info">
+          <div class="file-icon">📄</div>
+          <div class="file-details">
+            <div class="file-name">${file.name}</div>
+            <div class="file-size">${formatFileSize(file.size)}</div>
+          </div>
+        </div>
+        <button class="file-remove" onclick="removeFile(${index})">×</button>
+      `;
+      fileList.appendChild(fileItem);
+    });
+  }
+
+  function removeFile(index) {
+    selectedFiles.splice(index, 1);
+    updateFileList();
+    updateButtons();
+  }
+
+  window.removeFile = removeFile;
+
+  function updateButtons() {
+    submitBtn.disabled = selectedFiles.length === 0;
+    clearBtn.style.display = selectedFiles.length > 0 ? 'block' : 'none';
+  }
+
+  clearBtn.addEventListener('click', () => {
+    selectedFiles = [];
+    updateFileList();
+    updateButtons();
+    fileInput.value = '';
+  });
+
+  function formatFileSize(bytes) {
+    if (bytes === 0) return '0 Bytes';
+    const k = 1024;
+    const sizes = ['Bytes', 'KB', 'MB'];
+    const i = Math.floor(Math.log(bytes) / Math.log(k));
+    return Math.round(bytes / Math.pow(k, i) * 100) / 100 + ' ' + sizes[i];
+  }
+
+  function showError(message) {
+    errorMessage.textContent = message;
+    errorMessage.style.display = 'block';
+    successMessage.style.display = 'none';
+    setTimeout(() => {
+      errorMessage.style.display = 'none';
+    }, 5000);
+  }
+
+  function showSuccess(message) {
+    successMessage.textContent = message;
+    successMessage.style.display = 'block';
+    errorMessage.style.display = 'none';
+    setTimeout(() => {
+      successMessage.style.display = 'none';
+    }, 3000);
+  }
+
+  submitBtn.addEventListener('click', async () => {
+    if (selectedFiles.length === 0) {
+      showError('请先选择文件');
+      return;
+    }
+
+    // 隐藏结果和错误信息
+    resultContainer.style.display = 'none';
+    errorMessage.style.display = 'none';
+    successMessage.style.display = 'none';
+
+    // 显示进度
+    progressContainer.style.display = 'block';
+    progressFill.style.width = '0%';
+    progressText.textContent = '正在上传文件...';
+    submitBtn.disabled = true;
+
+    try {
+      const formData = new FormData();
+      selectedFiles.forEach(file => {
+        formData.append('files', file);
+      });
+
+      progressFill.style.width = '30%';
+      progressText.textContent = '文件上传完成，正在处理...';
+
+      const response = await fetch('/api/public-interpretation/process', {
+        method: 'POST',
+        body: formData
+      });
+
+      progressFill.style.width = '60%';
+      progressText.textContent = '正在生成解读结果...';
+
+      const result = await response.json();
+
+      if (!response.ok) {
+        throw new Error(result.error || '处理失败');
+      }
+
+      progressFill.style.width = '100%';
+      progressText.textContent = '处理完成！';
+
+      // 显示结果
+      if (result.success && result.data && result.data.result) {
+        resultContent.textContent = result.data.result;
+        resultContainer.style.display = 'block';
+        showSuccess('解读完成！');
+      } else {
+        throw new Error('未能获取解读结果');
+      }
+
+    } catch (error) {
+      console.error('Error:', error);
+      showError(error.message || '处理失败，请重试');
+    } finally {
+      progressContainer.style.display = 'none';
+      submitBtn.disabled = false;
+    }
+  });
+
+  // 复制功能
+  document.getElementById('copyBtn').addEventListener('click', () => {
+    const text = resultContent.textContent;
+    navigator.clipboard.writeText(text).then(() => {
+      showSuccess('已复制到剪贴板');
+    }).catch(() => {
+      showError('复制失败');
+    });
+  });
+
+  // 导出功能
+  document.getElementById('exportBtn').addEventListener('click', () => {
+    const text = resultContent.textContent;
+    const blob = new Blob([text], { type: 'text/plain;charset=utf-8' });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    a.href = url;
+    a.download = `解读结果_${new Date().getTime()}.txt`;
+    document.body.appendChild(a);
+    a.click();
+    document.body.removeChild(a);
+    URL.revokeObjectURL(url);
+    showSuccess('导出成功');
+  });
+</script>
+{% endblock %}
+

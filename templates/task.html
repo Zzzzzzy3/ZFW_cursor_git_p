@@ -1,0 +1,867 @@
+{% extends "base.html" %}
+
+{% block title %}自动化爬虫{% endblock %}
+
+{% block extra_css %}
+<style>
+  /* Reuse global card style */
+  .card {
+    margin-bottom: 24px;
+  }
+
+  .card-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 20px;
+    padding-bottom: 16px;
+    border-bottom: 1px solid #f1f1f1;
+  }
+
+  .card-header h3 {
+    margin: 0;
+    font-size: 18px;
+    font-weight: 600;
+    color: var(--text-dark);
+  }
+
+  .card-header small {
+    color: var(--text-gray);
+    font-size: 13px;
+  }
+
+  label {
+    display: block;
+    font-size: 14px;
+    font-weight: 500;
+    margin-bottom: 8px;
+    color: var(--text-dark);
+  }
+
+  input,
+  select,
+  textarea {
+    width: 100%;
+    font-size: 14px;
+    padding: 10px 14px;
+    border: 1px solid var(--border-color);
+    border-radius: 8px;
+    background: var(--white);
+    transition: all 0.2s;
+    font-family: inherit;
+  }
+
+  input:focus,
+  select:focus,
+  textarea:focus {
+    border-color: var(--primary-blue);
+    box-shadow: 0 0 0 3px rgba(0, 102, 204, 0.1);
+    outline: none;
+  }
+
+  .field {
+    margin-bottom: 20px;
+  }
+
+  .field-row {
+    display: flex;
+    gap: 16px;
+  }
+
+  .field-row .field {
+    flex: 1;
+  }
+
+  /* Buttons handled by global base.html but we ensure overrides here if needed */
+  .btn:disabled {
+    opacity: 0.6;
+    cursor: not-allowed;
+  }
+
+  table {
+    width: 100%;
+    border-collapse: separate;
+    border-spacing: 0;
+    font-size: 14px;
+  }
+
+  table th {
+    text-align: left;
+    padding: 14px;
+    background: #F9FAFB;
+    color: var(--text-gray);
+    font-weight: 600;
+    border-bottom: 1px solid var(--border-color);
+  }
+
+  table td {
+    padding: 14px;
+    border-bottom: 1px solid var(--border-color);
+    vertical-align: middle;
+  }
+
+  table td.name {
+    font-weight: 500;
+    color: var(--primary-blue);
+  }
+
+  table td.url {
+    max-width: 250px;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+    color: var(--text-gray);
+  }
+
+  .status-pill {
+    display: inline-block;
+    padding: 4px 10px;
+    border-radius: 12px;
+    font-size: 12px;
+    font-weight: 500;
+  }
+
+  .status-running {
+    background: #E0F2FE;
+    color: #0369A1;
+  }
+
+  .status-waiting {
+    background: #F3F4F6;
+    color: #4B5563;
+  }
+
+  .status-success {
+    background: #DCFCE7;
+    color: #15803D;
+  }
+
+  .status-failed {
+    background: #FEE2E2;
+    color: #B91C1C;
+  }
+
+  .hint {
+    font-size: 12px;
+    color: var(--text-gray);
+    margin-top: 6px;
+    line-height: 1.4;
+  }
+
+  .help-link {
+    font-size: 12px;
+    color: var(--primary-blue);
+    cursor: pointer;
+    margin-left: 8px;
+    text-decoration: underline;
+  }
+
+  .modal-backdrop {
+    position: fixed;
+    inset: 0;
+    background: rgba(0, 0, 0, 0.5);
+    display: none;
+    align-items: center;
+    justify-content: center;
+    z-index: 1000;
+    backdrop-filter: blur(2px);
+  }
+
+  .modal-backdrop.show {
+    display: flex;
+  }
+
+  .modal {
+    width: min(640px, 90vw);
+    max-height: 85vh;
+    overflow: auto;
+    background: var(--white);
+    border-radius: 16px;
+    box-shadow: 0 20px 60px rgba(0, 0, 0, 0.2);
+    padding: 32px;
+    border: 1px solid rgba(0, 0, 0, 0.05);
+  }
+
+  .modal h4 {
+    margin-top: 0;
+    margin-bottom: 20px;
+    font-size: 20px;
+    color: var(--primary-blue);
+  }
+
+  .modal section {
+    margin-bottom: 24px;
+  }
+
+  .modal pre {
+    background: #111827;
+    color: #E5E7EB;
+    padding: 16px;
+    border-radius: 8px;
+    font-size: 13px;
+    overflow-x: auto;
+    font-family: Consolas, monospace;
+  }
+
+  .modal-close {
+    border: none;
+    background: #F3F4F6;
+    color: var(--text-dark);
+    border-radius: 8px;
+    padding: 10px 20px;
+    cursor: pointer;
+    font-weight: 500;
+    transition: background 0.2s;
+  }
+
+  .modal-close:hover {
+    background: #E5E7EB;
+  }
+
+  .system-number {
+    font-size: 56px;
+    font-weight: 700;
+    color: var(--primary-blue);
+    text-align: center;
+    margin: 24px 0 8px;
+    letter-spacing: -2px;
+  }
+
+  .system-label {
+    text-align: center;
+    color: var(--text-gray);
+    font-size: 14px;
+    margin-bottom: 20px;
+  }
+
+  #status-progress-bar {
+    background: linear-gradient(90deg, var(--primary-blue) 0%, #4FA3F7 100%);
+    animation: progress-pulse 2s ease-in-out infinite;
+  }
+
+  @keyframes progress-pulse {
+
+    0%,
+    100% {
+      opacity: 1;
+    }
+
+    50% {
+      opacity: 0.8;
+    }
+  }
+
+  #status-refresh-indicator {
+    font-size: 12px;
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    color: var(--text-gray);
+  }
+
+  #status-refresh-indicator::before {
+    content: "●";
+    font-size: 8px;
+    color: #10B981;
+    animation: blink 1.5s infinite;
+  }
+
+  @keyframes blink {
+
+    0%,
+    100% {
+      opacity: 1;
+    }
+
+    50% {
+      opacity: 0.4;
+    }
+  }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="page-header">
+  <h2>自动化爬虫</h2>
+  <p>配置任务、监控执行、管理爬虫</p>
+</div>
+
+<div class="card">
+  <div class="card-header">
+    <h3>爬虫系统状态</h3>
+    <small id="status-refresh-indicator" style="color: #94a3b8;">正在刷新...</small>
+  </div>
+  <div class="system-number" id="status-running-count">{{ 1 if status.running else 0 }}</div>
+  <div class="system-label">当前运行任务数</div>
+  <div id="status-current-task" style="margin-top: 10px; color: #475569; font-size: 14px;">
+    当前任务：<strong id="status-task-name">{{ status.current_task_name or '无' }}</strong>
+  </div>
+  <div id="status-progress" style="margin-top: 12px; color: #475569; font-size: 14px;">
+    <div style="display: flex; justify-content: space-between; margin-bottom: 6px;">
+      <span>进度：已抓取 <strong id="status-count" style="color: #6366f1; font-size: 16px;">{{ status.current_count or 0
+          }}</strong> 条</span>
+      <span id="status-rate" style="color: #94a3b8; font-size: 12px;"></span>
+    </div>
+    <div style="background: #f1f5f9; border-radius: 8px; height: 8px; overflow: hidden;">
+      <div id="status-progress-bar" style="background: #6366f1; height: 100%; width: 0%; transition: width 0.3s ease;">
+      </div>
+    </div>
+  </div>
+  <div id="status-message-text"
+    style="margin-top: 12px; color: #475569; font-size: 13px; padding: 10px; background: #f8fafc; border-radius: 8px;">
+    <span style="color: #94a3b8;">状态：</span><span id="status-message">{{ status.last_message or '尚未执行任务。' }}</span>
+  </div>
+  <div id="status-time" style="margin-top: 8px; color: #94a3b8; font-size: 12px; text-align: center;">
+    最后更新：<span id="status-last-update">--</span>
+  </div>
+</div>
+
+<!-- 任务配置 -->
+<div class="card">
+  <div class="card-header">
+    <h3>爬虫任务配置</h3>
+    <small>选择数据源、配置调度规则</small>
+  </div>
+  <form method="post" action="{{ url_for('save_task') }}">
+    <input type="hidden" name="task_id" value="" />
+    <div class="field">
+      <label>任务名称</label>
+      <div style="display: flex; gap: 10px;">
+        <input type="text" name="name" placeholder="例如：四川省政府新闻抓取" style="flex: 1;" />
+        <div style="width: 200px;">
+          <select name="dataset_id">
+            <option value="">新建知识库 (默认)</option>
+            {% for ds in datasets %}
+            <option value="{{ ds.id }}">{{ ds.name }}</option>
+            {% endfor %}
+          </select>
+        </div>
+      </div>
+    </div>
+    <div class="field">
+      <label>爬取目标（预置数据源）</label>
+      <select id="target_preset">
+        <option value="">手动输入</option>
+        {% for s in sources %}
+        <option value="{{ s.url }}" data-name="{{ s.name }}" data-rules='{{ (s.rules or None)|tojson|safe }}'>
+          {{ s.name }}
+        </option>
+        {% endfor %}
+      </select>
+      <div class="hint">选择预置数据源会自动填充下方 URL 和任务名称。</div>
+    </div>
+    <div class="field">
+      <label>目标网站 URL</label>
+      <input type="text" name="target_url" placeholder="https://www.sc.gov.cn/10462/13241/list.shtml" />
+    </div>
+    <div class="field-row">
+      <div class="field">
+        <label>抓取频率</label>
+        <select name="frequency">
+          <option value="一次性">一次性</option>
+          <option value="每天">每天</option>
+          <option value="每小时">每小时</option>
+        </select>
+        <div class="hint">选择“每天 / 每小时”即开启自动定时爬取，由系统后台定时执行。</div>
+      </div>
+      <div class="field">
+        <label>开始时间（可选）</label>
+        <input type="text" name="start_time" placeholder="yyyy/MM/dd HH:mm" />
+        <div class="hint">留空则立即进入周期调度；填写后将从指定时间起开始自动执行。</div>
+      </div>
+    </div>
+    <div class="field-row">
+      <div class="field">
+        <label>起始页</label>
+        <input type="number" name="start_page" min="1" value="1" />
+      </div>
+      <div class="field">
+        <label>结束页（留空自动到最后一页）</label>
+        <input type="number" name="end_page" min="1" />
+      </div>
+    </div>
+    <div class="field">
+      <label>输出文件路径</label>
+      <input type="text" name="output_path" value="data/sichuan_news.csv" />
+    </div>
+    <div class="field-row">
+      <div class="field">
+        <label>数据提取规则类型</label>
+        <select name="rule_type">
+          <option value="css">CSS 选择器</option>
+          <option value="xpath">XPath</option>
+        </select>
+      </div>
+    </div>
+    <div class="field">
+      <label>
+        自定义抓取规则（JSON，可选）
+        <span class="help-link" onclick="toggleRuleGuide(true)">查看示例</span>
+      </label>
+      <textarea name="rule_text" placeholder='若需扩展其他政府站点，可在此粘贴 JSON 规则，例如：
+{
+  "list_selector": ".list li",
+  "link_selector": "a",
+  "date_selector": "span",
+  "detail_selector": "#content,.article"
+}'></textarea>
+      <div class="hint">当规则为有效 JSON 且字段齐全时，将自动使用通用爬虫实现跨站点抓取。</div>
+    </div>
+    <div class="field-row" style="justify-content: space-between">
+      <div>
+        <button type="submit" class="btn btn-primary">保存任务</button>
+        <button type="reset" class="btn btn-ghost" onclick="clearTaskId()">重置</button>
+      </div>
+      <div class="btn btn-ghost btn-sm" style="cursor: default">
+        当前运行任务：{{ 1 if status.running else 0 }}
+      </div>
+    </div>
+  </form>
+</div>
+
+<div class="modal-backdrop" id="rule-guide">
+  <div class="modal">
+    <h4>自定义抓取规则教程</h4>
+    <section>
+      <strong>1. 必填字段</strong>
+      <p>
+        <code>list_selector</code>：列表页中每一条新闻所在的元素（CSS 选择器）。<br />
+        <code>link_selector</code>：在列表项中定位链接的选择器（默认 <code>a</code>）。<br />
+        <code>detail_selector</code>：正文所在容器，可写多个逗号分隔，按顺序尝试。
+      </p>
+    </section>
+    <section>
+      <strong>2. 推荐字段</strong>
+      <p>
+        <code>first_page</code>：列表首页 URL，通常是 <code>index.html</code>。<br />
+        <code>page_template</code>：翻页模板，使用 <code>{page}</code> 占位，例如
+        <code>https://www.cq.gov.cn/ywdt/jrcq/index_{page}.html</code>。<br />
+        <code>date_selector</code> / <code>detail_date_selector</code>：列表或正文中的日期位置。<br />
+        <code>max_pages</code>：限制最多抓取的页数，防止过量请求。
+      </p>
+    </section>
+    <section>
+      <strong>3. 完整示例（重庆“今日重庆”栏目）</strong>
+      <pre>{
+  "first_page": "https://www.cq.gov.cn/ywdt/jrcq/index_1.html",
+  "page_template": "https://www.cq.gov.cn/ywdt/jrcq/index_{page}.html",
+  "list_selector": ".list li, .list1 li",
+  "link_selector": "a",
+  "date_selector": "span",
+  "detail_selector": "#zoom,.article,.pages_content",
+  "detail_date_selector": ".pages-date,.time,.date",
+  "max_pages": 20
+}</pre>
+    </section>
+    <section>
+      <strong>4. 操作步骤</strong>
+      <ol style="padding-left: 18px; margin: 0; font-size: 13px; color: #475569;">
+        <li>打开目标网站列表页，按 F12 检查列表结构和分页 URL。</li>
+        <li>确认分页规律（如 <code>index.html</code>、<code>index_2.html</code>）。</li>
+        <li>填好 JSON 后保存任务，爬虫将使用通用规则抓取。</li>
+        <li>运行成功一次后，该规则会自动加入“爬取目标”下拉列表。</li>
+      </ol>
+    </section>
+    <div style="text-align: right; margin-top: 16px;">
+      <button class="modal-close" onclick="toggleRuleGuide(false)">我已了解</button>
+    </div>
+  </div>
+</div>
+
+<!-- 任务列表 -->
+<div class="card">
+  <div class="card-header">
+    <h3>爬虫任务列表</h3>
+    <small>共 {{ tasks|length }} 条任务</small>
+  </div>
+  <div style="overflow-x: auto">
+    <table>
+      <thead>
+        <tr>
+          <th>任务名称</th>
+          <th>目标 URL</th>
+          <th>频率</th>
+          <th>状态</th>
+          <th>操作</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% if tasks %}
+        {% for t in tasks %}
+        <tr>
+          <td class="name">{{ t.name }}</td>
+          <td class="url" title="{{ t.target_url }}">{{ t.target_url or '—' }}</td>
+          <td>{{ t.frequency }}</td>
+          <td>
+            {% if status.running and status.current_task_id == t.id %}
+            <span class="status-pill status-running">运行中</span>
+            {% else %}
+            <span class="status-pill status-waiting">待执行</span>
+            {% endif %}
+          </td>
+          <td>
+            <form method="post" action="{{ url_for('run_task', task_id=t.id) }}" style="display:inline">
+              <button class="btn btn-sm btn-primary" {% if status.running %}disabled{% endif %}>运行</button>
+            </form>
+            <button type="button" class="btn btn-sm btn-ghost" data-task='{{ t|tojson }}'
+              onclick="fillTaskFromButton(this)">编辑</button>
+            <button type="button" class="btn btn-sm btn-ghost" onclick="deleteTask({{ t.id }}, this)">删除</button>
+          </td>
+        </tr>
+        {% endfor %}
+        {% else %}
+        <tr>
+          <td colspan="5" style="text-align: center; padding: 14px">暂无任务，请先创建。</td>
+        </tr>
+        {% endif %}
+      </tbody>
+    </table>
+  </div>
+</div>
+
+<!-- 执行记录与状态 -->
+<div class="card">
+  <div class="card-header">
+    <h3>最近执行记录</h3>
+    <small>仅展示最近 {{ executions|length }} 次</small>
+  </div>
+  <div style="overflow-x: auto">
+    <table>
+      <thead>
+        <tr>
+          <th>任务名称</th>
+          <th>时间</th>
+          <th>结果</th>
+          <th>详情</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% if executions %}
+        {% for e in executions %}
+        <tr>
+          <td class="name">{{ e.task_name }}</td>
+          <td>{{ e.start_time }} - {{ e.end_time }}</td>
+          <td>
+            {% if e.status == 'success' %}
+            <span class="status-pill status-success">成功</span>
+            {% elif e.status == 'failed' %}
+            <span class="status-pill status-failed">失败</span>
+            {% else %}
+            <span class="status-pill status-waiting">进行中</span>
+            {% endif %}
+          </td>
+          <td>{{ e.message }}</td>
+        </tr>
+        {% endfor %}
+        {% else %}
+        <tr>
+          <td colspan="4" style="text-align: center; padding: 14px">暂无执行记录。</td>
+        </tr>
+        {% endif %}
+      </tbody>
+    </table>
+  </div>
+</div>
+
+<div class="card">
+  <div class="card-header">
+    <h3>爬虫系统状态</h3>
+    <small id="status-refresh-indicator" style="color: #94a3b8;">正在刷新...</small>
+  </div>
+  <div class="system-number" id="status-running-count">{{ 1 if status.running else 0 }}</div>
+  <div class="system-label">当前运行任务数</div>
+  <div id="status-current-task" style="margin-top: 10px; color: #475569; font-size: 14px;">
+    当前任务：<strong id="status-task-name">{{ status.current_task_name or '无' }}</strong>
+  </div>
+  <div id="status-progress" style="margin-top: 12px; color: #475569; font-size: 14px;">
+    <div style="display: flex; justify-content: space-between; margin-bottom: 6px;">
+      <span>进度：已抓取 <strong id="status-count" style="color: #6366f1; font-size: 16px;">{{ status.current_count or 0
+          }}</strong> 条</span>
+      <span id="status-rate" style="color: #94a3b8; font-size: 12px;"></span>
+    </div>
+    <div style="background: #f1f5f9; border-radius: 8px; height: 8px; overflow: hidden;">
+      <div id="status-progress-bar" style="background: #6366f1; height: 100%; width: 0%; transition: width 0.3s ease;">
+      </div>
+    </div>
+  </div>
+  <div id="status-message-text"
+    style="margin-top: 12px; color: #475569; font-size: 13px; padding: 10px; background: #f8fafc; border-radius: 8px;">
+    <span style="color: #94a3b8;">状态：</span><span id="status-message">{{ status.last_message or '尚未执行任务。' }}</span>
+  </div>
+  <div id="status-time" style="margin-top: 8px; color: #94a3b8; font-size: 12px; text-align: center;">
+    最后更新：<span id="status-last-update">--</span>
+  </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+  function fillTaskFromButton(button) {
+    const data = button.getAttribute("data-task");
+    if (!data) return;
+    try {
+      const task = JSON.parse(data);
+      fillFormFromTask(task);
+    } catch (err) {
+      console.error("解析任务失败", err);
+    }
+  }
+
+  function fillFormFromTask(task) {
+    const form = document.querySelector('form[action$="task/save"]');
+    if (!form) return;
+    form.task_id.value = task.id;
+    form.name.value = task.name || "";
+    form.dataset_id.value = task.dataset_id || "";
+    form.target_url.value = task.target_url || "";
+    form.frequency.value = task.frequency || "一次性";
+    form.start_time.value = task.start_time || "";
+    form.rule_type.value = task.rule_type || "css";
+    form.rule_text.value = task.rule_text || "";
+    form.start_page.value = task.start_page || "1";
+    form.end_page.value = task.end_page || "";
+    form.output_path.value = task.output_path || "data/sichuan_news.csv";
+  }
+
+  function clearTaskId() {
+    const form = document.querySelector('form[action$="task/save"]');
+    if (form) form.task_id.value = "";
+  }
+
+  (function bindTargetPreset() {
+    const presetSelect = document.getElementById("target_preset");
+    const form = document.querySelector('form[action$="task/save"]');
+    if (!presetSelect || !form) return;
+    presetSelect.addEventListener("change", () => {
+      const url = presetSelect.value;
+      if (!url) return;
+      if (form.target_url) {
+        form.target_url.value = url;
+      }
+      // 如果任务名称为空，则用预置名称填充
+      if (form.name && !form.name.value.trim()) {
+        const opt = presetSelect.options[presetSelect.selectedIndex];
+        const presetName = opt.getAttribute("data-name") || opt.textContent;
+        form.name.value = presetName;
+      }
+      const opt = presetSelect.options[presetSelect.selectedIndex];
+      const rawRules = opt.getAttribute("data-rules");
+      if (rawRules && rawRules !== "null") {
+        try {
+          const parsed = JSON.parse(rawRules);
+          form.rule_type.value = "css";
+          form.rule_text.value = JSON.stringify(parsed, null, 2);
+        } catch (err) {
+          console.warn("解析预置规则失败", err);
+        }
+      }
+    });
+  })();
+
+  function deleteTask(taskId, btn) {
+    if (!confirm('确认删除该任务？')) return;
+
+    fetch(`/task/delete/${taskId}`, {
+      method: 'POST',
+      headers: {
+        'X-Requested-With': 'XMLHttpRequest',
+        'Accept': 'application/json'
+      }
+    })
+      .then(response => response.json())
+      .then(data => {
+        if (data.success) {
+          // Find the row and remove it
+          const row = btn.closest('tr');
+          if (row) {
+            row.remove();
+            // Optional: Check if table is empty and show "No tasks" message
+            const tbody = document.querySelector('table tbody');
+            if (tbody && tbody.children.length === 0) {
+              tbody.innerHTML = '<tr><td colspan="5" style="text-align: center; padding: 14px">暂无任务，请先创建。</td></tr>';
+            }
+          }
+        } else {
+          alert('删除失败: ' + (data.error || '未知错误'));
+        }
+      })
+      .catch(err => {
+        console.error('删除请求失败:', err);
+        alert('删除请求失败');
+      });
+  }
+
+  function toggleRuleGuide(show) {
+    const modal = document.getElementById("rule-guide");
+    if (!modal) return;
+    if (show) {
+      modal.classList.add("show");
+    } else {
+      modal.classList.remove("show");
+    }
+  }
+
+  document.getElementById("rule-guide")?.addEventListener("click", (e) => {
+    if (e.target.id === "rule-guide") {
+      toggleRuleGuide(false);
+    }
+  });
+
+  let lastCount = 0;
+  let lastUpdateTime = Date.now();
+  let statusUpdateInterval = null;
+
+  function updateStatus() {
+    const indicator = document.getElementById("status-refresh-indicator");
+    if (indicator) indicator.textContent = "刷新中...";
+
+    fetch("{{ url_for('status_api') }}")
+      .then((r) => r.json())
+      .then((data) => {
+        const now = Date.now();
+        const timeDiff = (now - lastUpdateTime) / 1000; // 秒
+
+        // 更新运行任务数
+        const runningCountEl = document.getElementById("status-running-count");
+        if (runningCountEl) {
+          runningCountEl.textContent = data.running ? "1" : "0";
+          runningCountEl.style.color = data.running ? "#6366f1" : "#94a3b8";
+        }
+
+        // 更新任务名称
+        const taskNameEl = document.getElementById("status-task-name");
+        if (taskNameEl) {
+          taskNameEl.textContent = data.current_task_name || "无";
+        }
+
+        // 更新进度
+        const countEl = document.getElementById("status-count");
+        const progressBar = document.getElementById("status-progress-bar");
+        const rateEl = document.getElementById("status-rate");
+        const currentCount = data.current_count || 0;
+
+        if (countEl) countEl.textContent = currentCount;
+
+        // 计算速率
+        if (data.running && timeDiff > 0) {
+          const countDiff = currentCount - lastCount;
+          const rate = countDiff / timeDiff;
+          if (rateEl && rate > 0) {
+            rateEl.textContent = `+${rate.toFixed(1)} 条/秒`;
+            rateEl.style.color = "#10b981";
+          } else if (rateEl) {
+            rateEl.textContent = "";
+          }
+        } else if (rateEl) {
+          rateEl.textContent = "";
+        }
+
+        // 更新进度条（如果有预估总数，可以显示百分比，这里简单显示一个动画效果）
+        if (progressBar) {
+          if (data.running && currentCount > 0) {
+            // 简单的进度指示，基于计数显示一个动态效果
+            const progressPercent = Math.min((currentCount % 100) / 100 * 100, 100);
+            progressBar.style.width = progressPercent + "%";
+            progressBar.style.display = "block";
+          } else {
+            progressBar.style.width = "0%";
+          }
+        }
+
+        // 更新状态消息
+        const msgEl = document.getElementById("status-message");
+        if (msgEl) {
+          msgEl.textContent = data.last_message || "尚未执行任务。";
+          // 根据状态改变颜色
+          if (data.running) {
+            msgEl.style.color = "#6366f1";
+          } else if (data.last_message && data.last_message.includes("失败")) {
+            msgEl.style.color = "#dc2626";
+          } else if (data.last_message && data.last_message.includes("完成")) {
+            msgEl.style.color = "#10b981";
+          } else {
+            msgEl.style.color = "#475569";
+          }
+        }
+
+        // 更新最后更新时间
+        const lastUpdateEl = document.getElementById("status-last-update");
+        if (lastUpdateEl) {
+          const updateTime = new Date();
+          lastUpdateEl.textContent = updateTime.toLocaleTimeString("zh-CN");
+        }
+
+        // 更新任务列表中的状态
+        updateTaskListStatus(data);
+
+        lastCount = currentCount;
+        lastUpdateTime = now;
+
+        if (indicator) {
+          indicator.textContent = "实时监控中";
+          indicator.style.color = data.running ? "#10b981" : "#94a3b8";
+        }
+      })
+      .catch((err) => {
+        console.error("获取状态失败:", err);
+        const indicator = document.getElementById("status-refresh-indicator");
+        if (indicator) {
+          indicator.textContent = "连接失败";
+          indicator.style.color = "#dc2626";
+        }
+      });
+  }
+
+  function updateTaskListStatus(statusData) {
+    // 更新任务列表中的状态显示
+    const taskRows = document.querySelectorAll("table tbody tr");
+    taskRows.forEach((row) => {
+      const statusCell = row.querySelector("td:nth-child(4)");
+      if (!statusCell) return;
+
+      const taskIdAttr = row.querySelector("form[action*='/task/run/']");
+      if (!taskIdAttr) return;
+
+      const taskIdMatch = taskIdAttr.action.match(/\/task\/run\/(\d+)/);
+      if (!taskIdMatch) return;
+
+      const taskId = parseInt(taskIdMatch[1]);
+      const isRunning = statusData.running && statusData.current_task_id === taskId;
+
+      const statusPill = statusCell.querySelector(".status-pill");
+      if (statusPill) {
+        if (isRunning) {
+          statusPill.className = "status-pill status-running";
+          statusPill.textContent = "运行中";
+        } else {
+          statusPill.className = "status-pill status-waiting";
+          statusPill.textContent = "待执行";
+        }
+      }
+
+      // 更新运行按钮状态
+      const runBtn = row.querySelector("form button");
+      if (runBtn) {
+        runBtn.disabled = statusData.running;
+      }
+    });
+
+    // 更新任务配置区域的运行任务数
+    const runningCountBadge = document.querySelector(".btn-ghost.btn-sm");
+    if (runningCountBadge && runningCountBadge.textContent.includes("当前运行任务")) {
+      runningCountBadge.textContent = `当前运行任务：${statusData.running ? 1 : 0}`;
+    }
+  }
+
+  // 立即执行一次，然后每1秒刷新一次（更频繁的更新）
+  updateStatus();
+  statusUpdateInterval = setInterval(updateStatus, 1000);
+
+  // 页面卸载时清理
+  window.addEventListener("beforeunload", () => {
+    if (statusUpdateInterval) {
+      clearInterval(statusUpdateInterval);
+    }
+  });
+</script>
+{% endblock %}
